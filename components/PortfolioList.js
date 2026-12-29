@@ -13,7 +13,7 @@ function ProjectSky({ paused }) {
   const sky = useRef(null);
   const [ready, setReady] = useState(false);
 
-  // Defer the second WebGL scene until the shield wall is close. Once
+  // Defer the second WebGL scene until the wreck is close. Once
   // mounted, the nebula handles visibility and suspension itself.
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
@@ -343,7 +343,9 @@ export default function PortfolioList({ id, title, description, entries, active,
           <Image className="messenger" src="/assets/images/olive-messenger.webp" width={768} height={384} unoptimized alt="" />
         </div>
       ) : (
-        <Image className="formation" src="/assets/images/shield-scroll.webp" width={2172} height={724} unoptimized alt="" />
+        <div className="abyss" aria-hidden="true">
+          <Image src="/assets/images/aegean-abyss.webp" width={2172} height={724} unoptimized alt="" />
+        </div>
       )}
     </section>
   );

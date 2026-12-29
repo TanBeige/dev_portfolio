@@ -139,14 +139,14 @@ main {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr auto;
 }
-.drafting-wave, .temple-road, .formation, .messenger {
+.drafting-wave, .temple-road, .abyss, .messenger {
   pointer-events: none;
   user-select: none;
   justify-self: center;
 }
 /* Turn the blue-on-white engravings into pale ink on the dark water.
    The original paper disappears completely in screen mode. */
-.drafting-wave img, .doric-print, .temple-road, .formation {
+.drafting-wave img, .doric-print, .temple-road {
   filter: brightness(1.035) grayscale(1) invert(1) sepia(1) saturate(1.95) hue-rotate(148deg) brightness(1.16);
   mix-blend-mode: screen;
 }
@@ -599,7 +599,7 @@ main {
 }
 .results dt { line-height: 1.25; color: var(--body); font-weight: 460; }
 
-/* The dated shield line */
+/* The timeline descends from the temple into black water. */
 .career {
   --paper: #000;
   background: linear-gradient(var(--abyss), #000 55%);
@@ -640,27 +640,39 @@ main {
 .career .results > div + div { border-left: 1px solid var(--rule); padding-left: 12%; }
 .career .results dd { font-size: clamp(2.45rem, 4.3vw, 4.8rem); justify-content: center; }
 .career .results svg { width: .7em; height: .7em; stroke-width: 1.6; }
-.formation {
+/* Only the middle half of the print contains the wreck and the amphora. */
+.abyss {
+  position: relative;
   width: 100%;
-  opacity: .57;
-  mask-image: linear-gradient(transparent, #000 24%, #000 68%, transparent);
+  aspect-ratio: 6;
+  overflow: clip;
+  view-timeline-name: --abyss;
 }
-/* A few points of light above the last shields precede the full sky. */
-.career::after {
+.abyss img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The lights escaping the lip of the vessel fan out into the first stars. */
+.abyss::after {
   content: "";
   position: absolute;
-  inset: auto 0 0;
-  height: 33.333vw;
-  pointer-events: none;
+  inset: 0;
+  transform-origin: 76.8% 59%;
   background:
-    radial-gradient(circle at 68% 29%, #fff4da 1px, #8acaff59 1.5px, transparent 8px),
-    radial-gradient(circle at 86% 43%, #cae9ff 1px, #88ceff44 1.5px, transparent 6px),
-    radial-gradient(circle at 81% 19%, #c5defb99 .75px, transparent 1.2px),
-    radial-gradient(circle at 60% 40%, #bcdeff99 .6px, transparent 1.2px),
-    radial-gradient(circle at 94% 28%, #f7ddc099 .7px, transparent 1.2px);
+    radial-gradient(circle at 76.8% 59%, #74f6ff52, transparent 1.7vw),
+    radial-gradient(circle at 69% 56%, #8ceefea8 .7px, transparent 1.3px),
+    radial-gradient(circle at 65% 62%, #9cf4ff 1px, #5cdfff50 1.4px, transparent 6px),
+    radial-gradient(circle at 61% 53%, #8cdfff99 .6px, transparent 1.1px),
+    radial-gradient(circle at 57% 72%, #b0edffb3 .8px, transparent 1.4px),
+    radial-gradient(circle at 53% 65%, #bbdeff90 .6px, transparent 1.2px),
+    radial-gradient(circle at 49% 81%, #f6fbff 1px, #8acaff56 1.6px, transparent 7px),
+    radial-gradient(circle at 43% 61%, #c5defb88 .7px, transparent 1.2px),
+    radial-gradient(circle at 38% 88%, #f7ddc0a6 .7px, transparent 1.2px);
 }
 
-/* The scroll opens onto a collection of black-figure pottery. */
+/* The sunken amphora leads into a collection of black-figure pottery. */
 .gallery {
   --dawn-height: clamp(242px, 33.333vw, 680px);
   --paper: #061227;
@@ -688,7 +700,11 @@ main {
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    main[data-paused=false] .career::after,
+    main[data-paused=false] .abyss::after {
+      animation: spill linear both;
+      animation-timeline: --abyss;
+      animation-range: entry 0% cover 70%;
+    }
     main[data-paused=false] .project-sky {
       animation: first-light linear both;
       animation-timeline: view();
@@ -696,6 +712,7 @@ main {
     }
   }
 }
+@keyframes spill { from { opacity: .25; transform: scale(.48); } }
 @keyframes first-light { from { opacity: .1; } to { opacity: 1; } }
 .gallery .wrap {
   display: grid;
@@ -1121,7 +1138,7 @@ main {
       animation: portrait-focus linear both;
       animation-timeline: view();
     }
-    .formation, .project-plate, .dusk {
+    .project-plate, .dusk {
       animation: horizon linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 90%;

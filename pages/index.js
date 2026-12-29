@@ -125,7 +125,7 @@ export default function App() {
         <Hero scene={scene} onSceneChange={updateScene} />
         <DeepVest scene={scene} history={deepVestPrompts} onSend={index => setDeepVestPrompts(previous => [...previous.filter(id => id !== index), index])} />
         <NotesBot view={notesView} onView={setNotesView} scene={scene} />
-        <Approach story={story} onChange={setStory} />
+        <Approach story={story} onChange={setStory} paused={scene.paused} />
         <WorkExperience active={work} setActive={setWork} />
         <PersonalProjects active={project} setActive={setProject} goal={goal} setGoal={setGoal} comparison={comparison} onCompare={setComparison} paused={scene.paused} />
         <Profile onBackground={setBackground} scene={scene} onDownload={() => setDownloaded(true)} onContact={() => setContact("intro")} />

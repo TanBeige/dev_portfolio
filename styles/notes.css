@@ -3,7 +3,7 @@
   --body: #cbdef0;
   --highlight: #ffd38a;
   --rule: #a5d2eb52;
-  --print-height: min(100vw / 3, 650px);
+  --print-height: min(50vw, 960px);
   color: var(--ink);
   background: var(--harbor-depth);
   overflow: clip visible;
@@ -53,39 +53,64 @@
 .fish-surface { top: 17%; }
 .fish-shield { top: 27%; }
 .fish-current { top: 54%; }
-.fish-ruins { top: calc(100% + var(--print-height) * .2); }
+.fish-ruins { top: calc(100% + var(--print-height) * .1); }
 .notes:has(.note-result) :is(.fish-shield, .fish-current) { opacity: .14; }
 
-/* Let the print extend up behind the demo, then turn the sand into
-   the paper under the architect's tools. */
+/* The two shelves sit just below the metrics. Leave the channel open
+   below them for the descent and the architect's measuring line. */
 .seabed {
-  --seabed-sand: #f8e5c9;
   position: relative;
+  isolation: isolate;
   display: grid;
-  /* The helmet crest starts 54% of the way up the print. */
-  margin-top: calc(var(--print-height) * .56 + 6px);
-  background: linear-gradient(var(--seabed-sand), var(--paper) 85%);
+  padding-top: calc(var(--print-height) * .59);
+  background: linear-gradient(var(--harbor-depth), var(--trench) 90%);
   pointer-events: none;
 }
-.seabed::before {
+.seabed::before, .seabed::after {
   content: "";
   position: absolute;
-  inset: auto -1.5% calc(100% - 1px);
+  z-index: -1;
+  inset: calc(var(--print-height) * -.115) 0 auto;
   height: var(--print-height);
+  background: url("/assets/images/aegean-trench.webp") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent, black 15%, black 57%, transparent 87%);
+}
+.seabed::after { display: none; }
+.deep-sea {
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  left: 0;
+}
+.seabed .deep-sea {
+  top: 2%;
+  height: 70%;
   background:
-    linear-gradient(to top, var(--seabed-sand), transparent 7%),
-    url("/assets/images/aegean-seabed.webp") center bottom / 100% 100% no-repeat;
-  mask-image:
-    linear-gradient(transparent, black 35%),
-    radial-gradient(ellipse 24% 20% at 76% 33%, transparent 50%, black);
+    conic-gradient(from 164deg at 57% -64%, transparent 0deg, #23577614 19deg, transparent 23deg,
+      #2a6c871f 35deg, #28769308 39deg, #2e6f870f 44deg, transparent 51deg),
+    radial-gradient(ellipse 38% 54% at 43% 44%, #1042587a, transparent),
+    radial-gradient(ellipse 23% 45% at 63% 44%, #0a415246, transparent);
+  /* Cross behind the foreground rock, with no hard cut at the canvas edges. */
+  --ledges: linear-gradient(to right, transparent 9%, black 22%, black 77%, transparent 92%);
+  mask-image: var(--ledges), linear-gradient(transparent, black 19%, black 75%, transparent);
   mask-composite: intersect;
+}
+#approach .deep-sea {
+  bottom: min(7vw, 100px);
+  height: min(13vw, 188px);
+  opacity: .62;
+}
+@media (max-width: 560px) {
+  .seabed .deep-sea {
+    --ledges: linear-gradient(to right, transparent 13%, black 28%, black 71%, transparent 87%);
+  }
 }
 /* The SVG ends at the point of the dividers on the same 1200 × 180 grid. */
 .drafting-wave {
   position: relative;
   width: min(85%, 1080px);
-  margin-top: -20px;
-  color: var(--blue);
+  color: #89d9f1;
+  --sun: var(--highlight);
 }
 .drafting-wave img {
   position: absolute;
@@ -443,7 +468,7 @@
     background-position: 16% top;
     mask-image: linear-gradient(transparent, #0006 36px, black 72px, #0005 112px, transparent);
   }
-  .drafting-wave { width: 94%; margin-top: -8px; }
+  .drafting-wave { width: 94%; }
   .notes .wrap {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "story" "demo" "metrics";
@@ -455,6 +480,24 @@
   .note-result { min-height: 435px; }
 }
 @media (max-width: 560px) {
+  /* Crop only the open water between the two ledges on narrow screens. */
+  .notes { --print-height: 65vw; }
+  .seabed { padding-top: max(215px, 54vw); }
+  .seabed::before, .seabed::after {
+    background-size: auto 100%;
+    mask-image: linear-gradient(transparent, black 15%, black 55%, transparent),
+      linear-gradient(to right, black 76%, transparent);
+    mask-composite: intersect;
+    width: 58%;
+    background-position: left center;
+  }
+  .seabed::after {
+    display: block;
+    left: auto;
+    background-position: right center;
+    mask-image: linear-gradient(transparent, black 15%, black 55%, transparent),
+      linear-gradient(to left, black 76%, transparent);
+  }
   .drafting-wave { width: 111%; justify-self: end; margin-right: 3%; }
   .drafting-wave svg g { stroke-width: 1.7; }
   .drafting-wave svg g:first-child path:nth-child(even) { display: none; }

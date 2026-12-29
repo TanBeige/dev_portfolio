@@ -2,6 +2,7 @@ import Image from "next/image";
 import { FiArrowUpRight } from "react-icons/fi";
 import { notesBotAudio, notesBotStats, personalProjects } from "../lib/catalog";
 import FishSchools from "./FishSchools";
+import DeepSeaLife from "./DeepSeaLife";
 import { SaveWork } from "./Shortlist";
 import VoiceNote from "./VoiceNote";
 
@@ -90,6 +91,7 @@ export default function NotesBot({ view, onView, scene }) {
         </dl>
       </div>
       <div className="seabed">
+        <DeepSeaLife paused={scene.paused} />
         <DraftingWave />
       </div>
     </section>

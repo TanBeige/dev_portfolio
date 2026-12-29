@@ -109,7 +109,7 @@
   height: 32px;
   border: 1px solid var(--rule);
   border-radius: 4px;
-  background: var(--parchment);
+  background: var(--paper);
   box-shadow: 0 2px var(--rule);
   transition: color .16s, background .16s;
 }

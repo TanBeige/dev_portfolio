@@ -23,7 +23,7 @@ const ticks = repeat(141, i => spoke(181, i % 10 ? 184 : 190, (i - 70) * 3.22 / 
 
 export const Theatre = memo(function Theatre() {
   return (
-    <svg viewBox="0 0 480 256" fill="none" stroke="#a83e17">
+    <svg viewBox="0 0 480 256" fill="none" stroke="currentColor">
       <defs>
         <g id="theatre-seating">
           <path d={spoke(63, 177, -angle / 2) + spoke(63, 177, angle / 2)} strokeWidth=".8" />
@@ -34,7 +34,7 @@ export const Theatre = memo(function Theatre() {
         </g>
       </defs>
       <path d="M20 193H460 M240 4V252 M47 211h386" strokeWidth=".75" opacity=".68" strokeDasharray="3 4" />
-      <path d="M36 193h8m-4 -4v8M436 193h8m-4 -4v8" stroke="#164894" strokeWidth=".8" opacity=".64" />
+      <path d="M36 193h8m-4 -4v8M436 193h8m-4 -4v8" stroke="var(--blue)" strokeWidth=".8" opacity=".64" />
       <g transform="translate(240 193) scale(1 .93)">
         <path d={arc(190)} strokeWidth=".8" opacity=".6" strokeDasharray="1 4" />
         <path d={ticks} strokeWidth=".7" opacity=".8" />
@@ -43,11 +43,11 @@ export const Theatre = memo(function Theatre() {
         ))}
         <path d={arc(179) + arc(177) + arc(58) + arc(130)} strokeWidth="1.2" />
         {Array.from({ length: 6 }, (_, i) => (
-          <path key={i} className="theatre-echo" d={arc(15 + i * 7, 1.38)} stroke="#dc501f"
+          <path key={i} className="theatre-echo" d={arc(15 + i * 7, 1.38)}
             strokeWidth={1.8 - i * .15} opacity={1 - i * .08} style={{ transitionDelay: `${i * 35}ms` }} />
         ))}
       </g>
-      <circle cx="240" cy="193" r="6" fill="#dc501f" stroke="none" />
+      <circle cx="240" cy="193" r="6" fill="currentColor" stroke="none" />
       <path d="M19 205H461" strokeWidth=".6" opacity=".7" />
       <path d="M123 215h234v15H123Z M132 213h216v-6H132Z M170 230v6h140v-6 M205 236v5h70v-5" strokeWidth="1.2" />
       <path d="M127 216h230" strokeWidth="13" strokeDasharray="4 4.7" transform="translate(-2 6.5)" opacity=".75" />
@@ -58,14 +58,14 @@ export const Theatre = memo(function Theatre() {
 export const Temple = memo(function Temple() {
   return (
     <>
-      <svg viewBox="0 0 480 256" fill="none" stroke="#164894">
+      <svg viewBox="0 0 480 256" fill="none" stroke="currentColor">
         <path d={repeat(11, i => `M${90 + 30 * i} 22v212`) + repeat(7, i => `M65 ${38 + 30 * i}h350`)}
           strokeWidth=".6" opacity=".17" />
         <path d="M22 215H458 M240 3V253 M75 58h330 M75 173h330" strokeWidth=".85" opacity=".65" strokeDasharray="3 4" />
         <path d="M85 58v157M395 58v157M112 230h256M112 222v15M368 222v15 M81 58h8M85 54v8 M391 58h8M395 54v8 M81 215h8M85 211v8 M391 215h8M395 211v8"
           strokeWidth=".8" opacity=".56" />
         <path d={repeat(7, i => `M${112 + 42.66 * i} 227v6`)} strokeWidth=".85" />
-        <circle cx="240" cy="230" r="2.9" fill="#dc501f" />
+        <circle cx="240" cy="230" r="2.9" fill="var(--sun)" />
         <path d="M55 215A185 185 0 0 1 425 215" strokeWidth=".8" opacity=".5" strokeDasharray="2 4" />
         <path d="M89 215A151 151 0 0 1 391 215" strokeWidth=".65" opacity=".55" />
       </svg>

@@ -2,6 +2,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { Temple, Theatre, StoryDrawing } from "./Landmarks";
+import DeepSeaLife from "./DeepSeaLife";
 
 const stories = {
   NotesBot: {
@@ -84,7 +85,7 @@ function LandmarkIntro({ project, onOpen }) {
   );
 }
 
-export default function Approach({ story, onChange }) {
+export default function Approach({ story, onChange, paused }) {
   const { active, viewed } = story;
   const other = projects.find(name => name !== active);
   const spread = useRef(null);
@@ -113,6 +114,7 @@ export default function Approach({ story, onChange }) {
     <section id="approach" className="paper-section" aria-labelledby="approach-heading"
       onKeyDown={event => { if (active && event.key === "Escape") show(null); }}>
       <span className="legacy-anchor" id="skills" />
+      <DeepSeaLife deep paused={paused} />
       <div className="wrap approach">
         <h2 id="approach-heading">How I build</h2>
         <div className="landmarks" ref={spread} data-reading={active}>

@@ -1,9 +1,37 @@
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiArrowDownRight, FiShield, FiColumns } from "react-icons/fi";
 import ProjectVase, { VaseImage } from "./ProjectVase";
 import { SaveWork } from "./Shortlist";
 import { More, Sun } from "./Ornaments";
+
+const HalftoneNebula = dynamic(() => import("./ui/halftone-nebula"), { ssr: false });
+const projectSky = { stars: 1.6, sparkles: 12, starDrift: .16, bandOffset: -.3, bandWidth: .22 };
+
+function ProjectSky({ paused }) {
+  const sky = useRef(null);
+  const [ready, setReady] = useState(false);
+
+  // Defer the second WebGL scene until the shield wall is close. Once
+  // mounted, the nebula handles visibility and suspension itself.
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      setReady(true);
+    }, { rootMargin: "900px 0px" });
+    observer.observe(sky.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className="project-sky" ref={sky} aria-hidden="true">
+      {ready && <HalftoneNebula preset="aegean" params={projectSky} height="100%" maxDpr={1.25}
+        paused={paused} interactive={false} />}
+    </div>
+  );
+}
 
 const monthYear = new Intl.DateTimeFormat("en-US", {
   month: "short",
@@ -260,6 +288,7 @@ export default function PortfolioList({ id, title, description, entries, active,
         if (event.key === "Escape" && (touring || comparing)) select(active);
       }}
     >
+      {projects && <ProjectSky paused={paused} />}
       <div className="wrap portfolio-list">
         <div className="section-intro">
           <h2 id={`${id}-heading`}>
@@ -309,7 +338,10 @@ export default function PortfolioList({ id, title, description, entries, active,
         {comparing && <Comparison active={active} entries={entries} onSelect={select} view={comparison} setView={onCompare} />}
       </div>
       {projects ? (
-        <Image className="messenger" src="/assets/images/olive-messenger.webp" width={768} height={384} unoptimized alt="" />
+        <div className="morning" aria-hidden="true">
+          <Image className="dawn" src="/assets/images/aegean-dawn.webp" width={2172} height={724} unoptimized alt="" />
+          <Image className="messenger" src="/assets/images/olive-messenger.webp" width={768} height={384} unoptimized alt="" />
+        </div>
       ) : (
         <Image className="formation" src="/assets/images/shield-scroll.webp" width={2172} height={724} unoptimized alt="" />
       )}

@@ -19,10 +19,11 @@ function fishStrip(tileWidth) {
   if (!ctx) return;
   ctx.scale(tileWidth / 48, strip.height / 20);
   const body = new Path2D("M9 10Q16 9 22 6L19 3Q25 3 30 5Q40 4 46 10Q39 16 31 15L25 18L27 14Q18 11 9 11Z");
-  const cuts = new Path2D("M36 5Q31 10 36 15M30 6L26 10L30 14M24 7L20 10L24 13");
-  const ridge = new Path2D("M12 10Q19 8 24 6Q39 3 45 10");
+  const cuts = new Path2D("M36 5Q31 10 36 15M30 6L26 10L30 14M24 7L20 10L24 13M38 12L44 11");
+  const ridge = new Path2D("M12 10Q19 8 24 6Q39 3 45 10M25 5L22 4M29 5L27 4");
+  const scales = new Path2D("M33 7L30 10L33 13M27 7L24 10L27 13M21 8L19 10L21 12");
   for (let step = 0; step <= 8; step++) {
-    ctx.fillStyle = "#78bfd0";
+    ctx.fillStyle = "#6db2bd";
     ctx.fill(new Path2D(`M13 10L${1 + step} 3L${5 + step * .65} 10L${1 + step} 17Z`));
     ctx.fill(body);
     ctx.strokeStyle = "#0b435e";
@@ -35,6 +36,9 @@ function fishStrip(tileWidth) {
     ctx.strokeStyle = "#f2d6a0";
     ctx.lineWidth = 1.6;
     ctx.stroke(ridge);
+    ctx.strokeStyle = "#d2c399";
+    ctx.lineWidth = 1;
+    ctx.stroke(scales);
     ctx.translate(48, 0);
   }
   return strip;

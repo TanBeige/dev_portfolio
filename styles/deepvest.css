@@ -210,7 +210,6 @@
   opacity: 0;
   transition: opacity var(--light-duration);
 }
-.impact[data-light=sunset] .harbor::after { opacity: .18; }
 .impact[data-light=night] .harbor::after { opacity: .44; }
 .harbor-islands, .harbor-village {
   position: absolute;

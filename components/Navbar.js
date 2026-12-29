@@ -8,7 +8,7 @@ import Skydive, { NextScene, scenes } from "./Skydive";
 
 const sections = scenes.slice(1);
 
-export default function Navbar({ paused, toggleMotion, onContact, guide }) {
+export default function Navbar({ light, paused, toggleMotion, onContact, guide }) {
   const { saved } = useShortlist();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -79,7 +79,7 @@ export default function Navbar({ paused, toggleMotion, onContact, guide }) {
   }, [open]);
 
   return (
-    <header className={`masthead${scrolled ? " is-solid" : ""}`}>
+    <header className={`masthead${scrolled ? " is-solid" : ""}`} data-light={light}>
       <div className="nav-start">
         <a href="#top" className="emblem" aria-label="Tan Arin" onClick={close}><Sun /></a>
         {(!scrolled || !prompt) && <Link href="/play" className="nav-game" title="Command a Greek phalanx, a Roman legion, or Hannibal’s formation" prefetch={false} aria-label="Play Hold the Line"><UnitMark /> <span>Hold the Line</span></Link>}

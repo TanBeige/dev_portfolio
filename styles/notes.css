@@ -22,7 +22,6 @@
   transform-origin: center top;
   transition: opacity var(--light-duration);
 }
-.notes[data-light=sunset]::before { opacity: .78; }
 .notes[data-light=night]::before { opacity: .45; }
 @media (prefers-reduced-motion: no-preference) {
   main[data-paused=false] .notes::before {
@@ -44,7 +43,6 @@
   pointer-events: none;
   transition: opacity var(--light-duration);
 }
-.notes[data-light=sunset] .fish-schools { opacity: .82; }
 .notes[data-light=night] .fish-schools { opacity: .57; }
 .fish-schools canvas {
   position: absolute;

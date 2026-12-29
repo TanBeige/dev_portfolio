@@ -22,11 +22,6 @@ function coastCue({ light, paused, wind, braced, fleet, moonlit }) {
     };
   }
   const waves = !paused && wind === "breeze";
-  const sunset = {
-    instruction: "Launch the fleet after dark.",
-    highlight: waves ? ".landscape .solar, .sea-target" : ".landscape .solar",
-  };
-  if (light === "sunset") return { ...sunset, alternatives: [work, notes] };
   const rider = { instruction: "Have the rider rally the troops.", highlight: ".rider" };
   if (braced) return {
     instruction: "Rally the fleet by nightfall.",
@@ -40,7 +35,10 @@ function coastCue({ light, paused, wind, braced, fleet, moonlit }) {
       rider,
       { instruction: "Build me a Roman legion.", href: "/play?formation=legion" },
       { instruction: "Use Hannibal’s formation.", href: "/play?formation=hannibal" },
-      { instruction: waves ? "Raise the wind and sail at night." : "Launch the fleet at night.", highlight: sunset.highlight },
+      {
+        instruction: waves ? "Raise the wind and sail at night." : "Launch the fleet at night.",
+        highlight: waves ? ".landscape .solar, .sea-target" : ".landscape .solar",
+      },
       work,
       notes,
     ],

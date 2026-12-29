@@ -19,6 +19,12 @@
   box-shadow: 0 1px var(--rule);
 }
 
+.masthead[data-light="night"] {
+  color-scheme: dark;
+  --paper: #061022;
+  --rule: rgb(165 210 235 / 22%);
+}
+
 .emblem {
   width: 44px;
   height: 44px;
@@ -88,7 +94,6 @@ main {
   --headland-sand: #fce2c6;
   --headland-print: url("/assets/images/pharos-headland.webp");
   --sand-shadow: #142f55;
-  --sunset-ink: sepia(.45) saturate(2.4) hue-rotate(-30deg) brightness(.94);
   --light-duration: .75s;
 }
 
@@ -288,24 +293,17 @@ main[data-paused=false] .phalanx.ready {
 .dusk .water { top: 65.7%; height: 34.3%; }
 
 /* The light changes only the ink and sky, keeping the white reflections crisp. */
-.hero::before, .nightfall {
+.nightfall {
   position: absolute;
   inset: 0;
   opacity: 0;
   pointer-events: none;
-  transition: opacity .75s;
+  background: linear-gradient(#061022, #193963 74%);
+  transition: opacity var(--light-duration);
 }
-.hero::before {
-  content: "";
-  background: linear-gradient(#ffe6cd, #ffb07a 77%);
-}
-.hero:has([data-light="sunset"])::before { opacity: 1; }
-.nightfall { background: linear-gradient(#061022, #193963 74%); }
 .nightfall[data-active=true] { opacity: 1; }
 .nightfall[data-active=true] .night-sky { pointer-events: auto; }
 .landscape .print { position: relative; }
-:is(.landscape .print, .beach, .headland) { transition: filter var(--light-duration); }
-[data-light="sunset"] :is(.print, .beach, .headland) { filter: var(--sunset-ink); }
 .moon-print {
   position: absolute;
   inset: 0;
@@ -336,15 +334,11 @@ body:has(.nightfall[data-fading=true]) .masthead:not(.is-solid) :is(a, button) {
   transition: color .085s .18s;
 }
 .hero:has([data-light="night"]),
-body:has(.landscape[data-light="night"]) .masthead:not(.is-solid) {
+.masthead[data-light="night"] {
   --ink: #faf7ef;
   --body: #ccd6e4;
   --blue: #aacdff;
   color: var(--ink);
-}
-body:has(.landscape[data-light="night"]) .masthead:not(.is-solid) nav {
-  --ink: #101e35;
-  --blue: #1446a4;
 }
 
 @media (max-aspect-ratio: 1/1) {
@@ -553,11 +547,6 @@ main[data-paused=true] .star-trace { opacity: .23; }
   from { transform: scale(.8); opacity: .1; }
   to { transform: scale(1.24); opacity: .27; }
 }
-.landscape[data-light="sunset"] .solar {
-  background: #fff0c2;
-  color: #ff7335;
-  box-shadow: 0 0 25px 10px #ff8b4544;
-}
 .landscape[data-light="night"] .solar {
   background: #fffbeb;
   color: #c6e6ff;
@@ -684,7 +673,7 @@ main[data-paused=true] .star-trace { opacity: .23; }
     transition: opacity .6s;
     animation: reveal-print .25s calc(var(--opening-duration) - .25s) forwards var(--dawn-state);
   }
-  .landscape:not([data-light="day"]) .sun-disc { opacity: 0; }
+  .landscape[data-light="night"] .sun-disc { opacity: 0; }
   .hero[data-opening] .sun-path::before {
     content: "";
     position: absolute;

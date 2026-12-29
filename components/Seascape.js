@@ -5,7 +5,6 @@ import Fleet from "./Fleet";
 import { aim, loadGalleys, measureBay } from "../lib/fleet-scene";
 import Phalanx from "./Phalanx";
 
-const nextLight = { day: "sunset", sunset: "night" };
 const winds = {
   breeze: { strength: .35, next: "gusts", action: "Raise the wind" },
   gusts: { strength: 1, next: "calm", action: "Calm the sea" },
@@ -158,15 +157,14 @@ export default function Seascape({ scene, dusk = false, onSceneChange, signal = 
     setRoute({ ...goal, motion });
   }
 
-  const light = nextLight[scene.light];
+  const night = !dusk && scene.light === "night";
   const travel = useRef(0);
   const art = useRef(null);
   const moonlight = useRef(null);
-  const prepareNight = !dusk && scene.light !== "day";
-  // Tint the static engraving once at sunset. Refiltering the entire print
+  // Tint the engraving once per image. Refiltering the entire print
   // for each moving wave is especially costly on high-density displays.
   useEffect(() => {
-    if (!prepareNight) return;
+    if (!night) return;
     const img = art.current;
     const canvas = moonlight.current;
     const ctx = canvas.getContext("2d");
@@ -182,7 +180,7 @@ export default function Seascape({ scene, dusk = false, onSceneChange, signal = 
     if (img.complete) tint();
     img.addEventListener("load", tint);
     return () => img.removeEventListener("load", tint);
-  }, [prepareNight]);
+  }, [night]);
   return (
     <div className={dusk ? "dusk" : "landscape"} data-light={dusk ? "day" : scene.light} data-wind={scene.wind}>
       {dusk ? (
@@ -195,8 +193,10 @@ export default function Seascape({ scene, dusk = false, onSceneChange, signal = 
           <button
             type="button"
             className="solar"
-            aria-label={light ? `Sun, switch to ${light}` : "Moon, restore daylight"}
-            onClick={() => onSceneChange(light ? { light } : { light: "day", wind: "breeze", braced: false, fleet: false, moonlit: false })}
+            aria-label={night ? "Moon, restore daylight" : "Sun, switch to night"}
+            onClick={() => onSceneChange(night
+              ? { light: "day", wind: "breeze", braced: false, fleet: false, moonlit: false }
+              : { light: "night" })}
           >
             {opening !== null && <span className="sun-disc" aria-hidden="true" />}
           </button>
@@ -220,7 +220,7 @@ export default function Seascape({ scene, dusk = false, onSceneChange, signal = 
       {!dusk && (
         <>
           {scene.fleet && route && <Fleet route={route} paused={scene.paused} onSail={sail} />}
-          <Phalanx paused={scene.paused} night={scene.light === "night"} travel={travel} shore={scene.shore} braced={scene.braced}
+          <Phalanx paused={scene.paused} night={night} travel={travel} shore={scene.shore} braced={scene.braced}
             opening={opening} onReady={onArmyReady} />
           <button type="button" className="rider" aria-label={scene.braced ? "Rider, raise spears" : "Rider, lower spears"} aria-pressed={scene.braced}
             title={scene.braced ? "Alexander the Great · Raise spears" : "Alexander the Great · Lower spears"}

@@ -69,7 +69,7 @@ export default function App() {
     <ShortlistProvider>
       <Head>
         <title>{title}</title>
-        <meta name="theme-color" content="#faf7ef" />
+        <meta name="theme-color" content={scene.light === "night" ? "#061022" : "#faf7ef"} />
         <link rel="icon" href="/helmet.svg" type="image/svg+xml" />
         <link rel="preload" as="image" href="/assets/images/phalangite.webp" />
         <link rel="preload" as="image" href="/assets/images/cavalry.webp" />
@@ -86,6 +86,7 @@ export default function App() {
 
       <a className="skip-link" href="#top">Skip to content</a>
       <Navbar
+        light={scene.light}
         guide={{
           deepvest: deepVestCue(deepVestPrompts),
           notesbot: notesCue(notesView),

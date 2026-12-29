@@ -91,7 +91,7 @@
     radial-gradient(ellipse 38% 54% at 43% 44%, #1042587a, transparent),
     radial-gradient(ellipse 23% 45% at 63% 44%, #0a415246, transparent);
   /* Cross behind the foreground rock, with no hard cut at the canvas edges. */
-  --ledges: linear-gradient(to right, transparent 9%, black 22%, black 77%, transparent 92%);
+  --ledges: linear-gradient(to right, transparent 18%, black 25%, black 75%, transparent 81%);
   mask-image: var(--ledges), linear-gradient(transparent, black 19%, black 75%, transparent);
   mask-composite: intersect;
 }
@@ -102,7 +102,7 @@
 }
 @media (max-width: 560px) {
   .seabed .deep-sea {
-    --ledges: linear-gradient(to right, transparent 13%, black 28%, black 71%, transparent 87%);
+    --ledges: linear-gradient(to right, transparent 22%, black 30%, black 70%, transparent 78%);
   }
 }
 /* The SVG ends at the point of the dividers on the same 1200 × 180 grid. */

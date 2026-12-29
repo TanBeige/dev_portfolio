@@ -1,41 +1,65 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { depths, swim, trench } from "../lib/deepSea.mjs";
+import { swim, waters } from "../lib/deepSea.mjs";
 
-test("the trench has six distinct swimmers, with the squid and anglerfish approaching each other", () => {
-  assert.deepEqual(new Set(trench.map(a => a.species)),
-    new Set(["anglerfish", "viperfish", "squid", "phantom", "gulper", "sixgill"]));
-  const squid = trench.find(a => a.species === "squid");
-  const angler = trench.find(a => a.species === "anglerfish");
-  assert.ok(squid.x < angler.x && squid.speed > 0 && angler.speed < 0);
+test("only jellyfish swim in the upper ruins, with predators spread from the temple to the wreck", () => {
+  assert.ok(waters.ruins.length > 0 && waters.ruins.every(a => a.species === "phantom"));
+  assert.deepEqual(waters.temple.map(a => a.species), ["squid", "viperfish"]);
+  assert.ok(waters.temple[0].speed > 0);
+  assert.deepEqual(waters.experience.map(a => a.species), ["sixgill"]);
+  assert.deepEqual(waters.timeline.map(a => a.species), ["gulper"]);
+  assert.deepEqual(waters.wreck.map(a => a.species), ["anglerfish"]);
+  assert.ok(waters.wreck[0].speed < 0);
 });
 
-test("each swimmer crosses continuously and wraps out of sight", () => {
-  for (const [width, trenchHeight] of [[320, 188], [1512, 425], [2560, 560]]) {
-    for (const animal of [...trench, ...depths]) {
-      const height = depths.includes(animal) ? Math.min(width * .13, 188) : trenchHeight;
-      const direction = Math.sign(animal.speed);
-      let previous = swim(animal, 0, width, height);
-      let crossings = 0;
-      // Even at ten samples per second, the whole animal should be off
-      // screen on both sides of the reset.
-      for (let i = 1; i <= 1200; i++) {
-        const next = swim(animal, i / 10, width, height);
-        const advance = direction * (next.x - previous.x);
-        assert.ok(next.y > 0 && next.y < height);
-        assert.ok(Number.isFinite(next.pitch) && next.length > 0);
-        if (animal.species === "squid" && advance > 0) assert.ok(next.length < previous.length);
-        if (advance < 0) {
-          const [left, right] = direction > 0 ? [next, previous] : [previous, next];
-          assert.ok(left.x + left.length / 2 < 0);
-          assert.ok(right.x - right.length / 2 > width);
-          crossings++;
-        } else {
-          assert.ok(advance > 0 && advance < 20);
-        }
-        previous = next;
+// Sample the available water on narrow phones, laptops and wide monitors.
+const layouts = [
+  { width: 320, ruins: 188, temple: 117, experience: 56, timeline: 42, wreck: 53 },
+  { width: 1512, ruins: 425, temple: 259, experience: 136, timeline: 49, wreck: 252 },
+  { width: 2560, ruins: 560, temple: 278, experience: 164, timeline: 80, wreck: 427 },
+];
+
+test("swimmers sharing the same water stay vertically separated throughout repeated crossings", () => {
+  for (const layout of layouts) {
+    for (const zone of ["ruins", "temple"]) {
+      const height = layout[zone];
+      for (let i = 0; i <= 1200; i++) {
+        const [upper, lower] = waters[zone].map(a => swim(a, i / 10, layout.width, height));
+        assert.ok(lower.y - upper.y > height * .15);
       }
-      assert.ok(crossings > 0);
     }
   }
 });
+
+test("each swimmer crosses continuously and wraps out of sight", () => {
+  for (const layout of layouts) {
+    for (const [zone, animals] of Object.entries(waters)) {
+      for (const animal of animals) checkCrossing(animal, layout.width, layout[zone]);
+    }
+  }
+});
+
+function checkCrossing(animal, width, height) {
+  const direction = Math.sign(animal.speed);
+  let previous = swim(animal, 0, width, height);
+  let crossings = 0;
+  // Even at ten samples per second, the whole animal should be off
+  // screen on both sides of the reset.
+  for (let i = 1; i <= 1200; i++) {
+    const next = swim(animal, i / 10, width, height);
+    const advance = direction * (next.x - previous.x);
+    assert.ok(next.y > 0 && next.y < height);
+    assert.ok(Number.isFinite(next.pitch) && next.length > 0);
+    if (animal.species === "squid" && advance > 0) assert.ok(next.length < previous.length);
+    if (advance < 0) {
+      const [left, right] = direction > 0 ? [next, previous] : [previous, next];
+      assert.ok(left.x + left.length / 2 < 0);
+      assert.ok(right.x - right.length / 2 > width);
+      crossings++;
+    } else {
+      assert.ok(advance > 0 && advance < 20);
+    }
+    previous = next;
+  }
+  assert.ok(crossings > 0);
+}

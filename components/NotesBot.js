@@ -91,7 +91,7 @@ export default function NotesBot({ view, onView, scene }) {
         </dl>
       </div>
       <div className="seabed">
-        <DeepSeaLife paused={scene.paused} />
+        <DeepSeaLife zone="ruins" paused={scene.paused} />
         <DraftingWave />
       </div>
     </section>

@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
-import { depths, swim, trench } from "../lib/deepSea.mjs";
+import { swim, waters } from "../lib/deepSea.mjs";
 import { creatures, silt } from "../lib/deepSeaArt";
 
-export default function DeepSeaLife({ paused, deep = false }) {
+export default function DeepSeaLife({ zone, paused }) {
   const canvas = useRef(null);
   const time = useRef(0);
 
@@ -10,7 +10,8 @@ export default function DeepSeaLife({ paused, deep = false }) {
     const node = canvas.current;
     const ctx = node.getContext("2d");
     if (!ctx) return;
-    const animals = deep ? depths : trench;
+    const animals = waters[zone];
+    const ledges = zone === "ruins" || zone === "wreck";
     const textures = {};
     let frame, last, visible, width, height;
 
@@ -26,9 +27,8 @@ export default function DeepSeaLife({ paused, deep = false }) {
         const image = textures[species];
         if (image && !image.naturalWidth) continue;
         const pose = swim(animal, t, width, height);
-        // Don't trace fins and tentacles while the whole animal is hidden
-        // behind a ledge. Allow room for the halo around the lure.
-        if (!deep && Math.abs(pose.x - width / 2) > width * .35 + pose.length * .9) continue;
+        // Allow for the lure's halo before skipping a swimmer behind rock.
+        if (ledges && Math.abs(pose.x - width / 2) > width * .36 + pose.length * .9) continue;
         ctx.save();
         ctx.translate(pose.x, pose.y);
         ctx.scale(Math.sign(speed), 1);
@@ -37,7 +37,7 @@ export default function DeepSeaLife({ paused, deep = false }) {
         creatures[species](ctx, t + phase, pose, image);
         ctx.restore();
       }
-      if (!deep) silt(ctx, t, width, height);
+      if (zone === "ruins") silt(ctx, t, width, height);
     }
 
     function sync() {
@@ -79,7 +79,7 @@ export default function DeepSeaLife({ paused, deep = false }) {
       resize.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [paused, deep]);
+  }, [paused, zone]);
 
-  return <canvas className="deep-sea" width="0" height="0" ref={canvas} aria-hidden="true" />;
+  return <canvas className="deep-sea" data-zone={zone} width="0" height="0" ref={canvas} aria-hidden="true" />;
 }

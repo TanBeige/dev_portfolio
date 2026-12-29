@@ -76,13 +76,7 @@
   mask-image: linear-gradient(transparent, black 15%, black 57%, transparent 87%);
 }
 .seabed::after { display: none; }
-.deep-sea {
-  pointer-events: none;
-  position: absolute;
-  width: 100%;
-  left: 0;
-}
-.seabed .deep-sea {
+.deep-sea[data-zone=ruins] {
   top: 2%;
   height: 70%;
   background:
@@ -95,13 +89,8 @@
   mask-image: var(--ledges), linear-gradient(transparent, black 19%, black 75%, transparent);
   mask-composite: intersect;
 }
-#approach .deep-sea {
-  bottom: min(7vw, 100px);
-  height: min(13vw, 188px);
-  opacity: .62;
-}
 @media (max-width: 560px) {
-  .seabed .deep-sea {
+  .deep-sea[data-zone=ruins] {
     --ledges: linear-gradient(to right, transparent 22%, black 30%, black 70%, transparent 78%);
   }
 }

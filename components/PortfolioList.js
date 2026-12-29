@@ -5,6 +5,7 @@ import { FiArrowLeft, FiArrowRight, FiArrowUpRight, FiArrowDownRight, FiShield, 
 import ProjectVase, { VaseImage } from "./ProjectVase";
 import { SaveWork } from "./Shortlist";
 import { More, Sun } from "./Ornaments";
+import DeepSeaLife from "./DeepSeaLife";
 
 const HalftoneNebula = dynamic(() => import("./ui/halftone-nebula"), { ssr: false });
 const projectSky = { stars: 1.6, sparkles: 12, starDrift: .16, bandOffset: -.3, bandWidth: .22 };
@@ -288,7 +289,7 @@ export default function PortfolioList({ id, title, description, entries, active,
         if (event.key === "Escape" && (touring || comparing)) select(active);
       }}
     >
-      {projects && <ProjectSky paused={paused} />}
+      {projects ? <ProjectSky paused={paused} /> : <DeepSeaLife zone="experience" paused={paused} />}
       <div className="wrap portfolio-list">
         <div className="section-intro">
           <h2 id={`${id}-heading`}>
@@ -320,7 +321,12 @@ export default function PortfolioList({ id, title, description, entries, active,
               </button>
             )}
           </div>
-        ) : tabList}
+        ) : (
+          <>
+            {tabList}
+            <DeepSeaLife zone="timeline" paused={paused} />
+          </>
+        )}
         {projects && !comparing && <ProjectVase entry={entries[active]} paused={paused} />}
         {entries.map((entry, index) => (
           <div
@@ -345,6 +351,7 @@ export default function PortfolioList({ id, title, description, entries, active,
       ) : (
         <div className="abyss" aria-hidden="true">
           <Image src="/assets/images/aegean-abyss.webp" width={2172} height={724} unoptimized alt="" />
+          <DeepSeaLife zone="wreck" paused={paused} />
         </div>
       )}
     </section>

@@ -114,7 +114,6 @@ export default function Approach({ story, onChange, paused }) {
     <section id="approach" className="paper-section" aria-labelledby="approach-heading"
       onKeyDown={event => { if (active && event.key === "Escape") show(null); }}>
       <span className="legacy-anchor" id="skills" />
-      <DeepSeaLife deep paused={paused} />
       <div className="wrap approach">
         <h2 id="approach-heading">How I build</h2>
         <div className="landmarks" ref={spread} data-reading={active}>
@@ -143,6 +142,7 @@ export default function Approach({ story, onChange, paused }) {
           )}
         </div>
       </div>
+      <DeepSeaLife zone="temple" paused={paused} />
       <Image className="temple-road" src="/assets/images/temple-road.webp" width={2172} height={724} unoptimized alt="" />
     </section>
   );

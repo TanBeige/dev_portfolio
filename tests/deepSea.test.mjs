@@ -4,7 +4,7 @@ import { swim, waters } from "../lib/deepSea.mjs";
 
 test("only jellyfish swim in the upper ruins, with predators spread from the temple to the wreck", () => {
   assert.ok(waters.ruins.length > 0 && waters.ruins.every(a => a.species === "phantom"));
-  assert.deepEqual(waters.temple.map(a => a.species), ["squid", "viperfish"]);
+  assert.deepEqual(waters.temple.map(a => a.species), ["squid", "ketos", "viperfish"]);
   assert.ok(waters.temple[0].speed > 0);
   assert.deepEqual(waters.experience.map(a => a.species), ["sixgill"]);
   assert.deepEqual(waters.timeline.map(a => a.species), ["gulper"]);
@@ -19,13 +19,29 @@ const layouts = [
   { width: 2560, ruins: 560, temple: 278, experience: 164, timeline: 80, wreck: 427 },
 ];
 
+test("the temple monster is the only large silhouette, even on narrow screens", () => {
+  const monster = waters.temple.find(a => a.species === "ketos");
+  for (const layout of layouts) {
+    const { length } = swim(monster, 0, layout.width, layout.temple);
+    assert.ok(length <= layout.width * .4);
+    for (const [zone, animals] of Object.entries(waters)) {
+      for (const animal of animals) {
+        if (animal === monster) continue;
+        assert.ok(swim(animal, 0, layout.width, layout[zone]).length < length * .6);
+      }
+    }
+  }
+});
+
 test("swimmers sharing the same water stay vertically separated throughout repeated crossings", () => {
   for (const layout of layouts) {
     for (const zone of ["ruins", "temple"]) {
       const height = layout[zone];
       for (let i = 0; i <= 1200; i++) {
-        const [upper, lower] = waters[zone].map(a => swim(a, i / 10, layout.width, height));
-        assert.ok(lower.y - upper.y > height * .15);
+        const positions = waters[zone].map(a => swim(a, i / 10, layout.width, height));
+        for (let j = 1; j < positions.length; j++) {
+          assert.ok(positions[j].y - positions[j - 1].y > height * .15);
+        }
       }
     }
   }

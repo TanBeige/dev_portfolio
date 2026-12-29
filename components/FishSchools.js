@@ -3,10 +3,10 @@ import { useEffect, useRef } from "react";
 // Start in the shafts of light, the gap between columns and the open water
 // above the sand. Speed is in pixels per second at full scale.
 const schools = [
-  { name: "surface", start: .93, speed: -17, span: 284, count: 39, size: 12, opacity: .22 },
-  { name: "shield", start: .09, speed: 21, span: 396, count: 62, size: 18, opacity: .29 },
-  { name: "current", start: .49, speed: -12, span: 302, count: 42, size: 13, opacity: .21 },
-  { name: "ruins", start: .58, speed: -24, span: 470, count: 74, size: 21, opacity: .25 },
+  { name: "surface", start: .93, speed: -17, span: 284, count: 39, size: 10, opacity: .22 },
+  { name: "shield", start: .09, speed: 21, span: 396, count: 62, size: 15, opacity: .29 },
+  { name: "current", start: .49, speed: -12, span: 302, count: 42, size: 11, opacity: .21 },
+  { name: "ruins", start: .58, speed: -24, span: 470, count: 74, size: 17, opacity: .25 },
 ];
 
 // Paint the incised gill, eye and chevrons once. Only the forked tail

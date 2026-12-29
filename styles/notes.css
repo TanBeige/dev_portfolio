@@ -3,6 +3,7 @@
   --body: #cbdef0;
   --highlight: #ffd38a;
   --rule: #a5d2eb52;
+  --print-height: min(100vw / 3, 650px);
   color: var(--ink);
   background: var(--harbor-depth);
   overflow: clip visible;
@@ -33,11 +34,34 @@
   to { transform: skewX(2deg); }
 }
 
+/* The first grid row follows the demo as it opens. Keep the lowest
+   school in the water between the helmet and the broken columns. */
+.fish-schools {
+  position: absolute;
+  grid-row: 1 / 2;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity var(--light-duration);
+}
+.notes[data-light=sunset] .fish-schools { opacity: .82; }
+.notes[data-light=night] .fish-schools { opacity: .57; }
+.fish-schools canvas {
+  position: absolute;
+  left: 0;
+  max-width: none;
+  transition: opacity .4s;
+}
+.fish-surface { top: 17%; }
+.fish-shield { top: 27%; }
+.fish-current { top: 54%; }
+.fish-ruins { top: calc(100% + var(--print-height) * .2); }
+.notes:has(.note-result) :is(.fish-shield, .fish-current) { opacity: .14; }
+
 /* Let the print extend up behind the demo, then turn the sand into
    the paper under the architect's tools. */
 .seabed {
   --seabed-sand: #f8e5c9;
-  --print-height: min(100vw / 3, 650px);
   position: relative;
   display: grid;
   /* The helmet crest starts 54% of the way up the print. */
@@ -413,6 +437,9 @@
   .notes .feature-numbers dt { font-size: .79em; }
 }
 @media (max-width: 900px) {
+  .fish-surface { top: 31px; }
+  .fish-shield { top: 52%; }
+  .fish-current { display: none; }
   .notes::before {
     background-size: auto 100%;
     background-position: 16% top;

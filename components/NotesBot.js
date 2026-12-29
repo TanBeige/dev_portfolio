@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { FiArrowUpRight } from "react-icons/fi";
 import { notesBotAudio, notesBotStats, personalProjects } from "../lib/catalog";
+import FishSchools from "./FishSchools";
 import { SaveWork } from "./Shortlist";
 import VoiceNote from "./VoiceNote";
 
@@ -66,6 +67,7 @@ function DraftingWave() {
 export default function NotesBot({ view, onView, scene }) {
   return (
     <section className="paper-section feature notes" id="notesbot" data-light={scene.light} aria-labelledby="notesbot-heading">
+      <FishSchools paused={scene.paused} />
       <div className="wrap">
         <div className="notes-story">
           <div className="feature-heading">

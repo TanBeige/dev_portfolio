@@ -1,19 +1,25 @@
-import { CalendarIcon, ClockIcon, MailIcon, UserGroupIcon } from "@heroicons/react/solid";
+import { useEffect, useState } from "react";
+import { resumePdf } from "../lib/resume";
+import { inbox } from "./ContactForm";
+import { CopyHighlights, useShortlist } from "./Shortlist";
+import Seascape from "./Seascape";
+import { FiArrowUp, FiArrowUpRight, FiCheck, FiClock, FiDownload, FiX, FiMail, FiSend } from "react-icons/fi";
+import { FaLinkedin } from "react-icons/fa";
 
 const contactOptions = [
   {
     title: "Email",
-    description: "Fastest reply — typically within one business day.",
+    description: "Write to me directly about a project or a role.",
     actionLabel: "Email Tan",
-    href: "mailto:tanarindev@gmail.com",
-    icon: MailIcon,
+    href: `mailto:${inbox}`,
+    icon: FiMail,
   },
   {
     title: "LinkedIn",
-    description: "Connect or DM for collaborations and speaking.",
+    description: "Connect with me about collaborations or speaking.",
     actionLabel: "Message on LinkedIn",
     href: "https://www.linkedin.com/in/tanarin12",
-    icon: UserGroupIcon,
+    icon: FaLinkedin,
   }
 ];
 
@@ -23,61 +29,66 @@ const trustedBy = [
   "GRIFFIN Solutions",
 ];
 
-export default function Contact() {
+export default function Contact({ scene, onContact, onDownload }) {
+  const { saved, toggle } = useShortlist();
+  const [signal, setSignal] = useState(0);
+  useEffect(() => {
+    if (!signal) return;
+    const timer = setTimeout(() => setSignal(0), 5500);
+    return () => clearTimeout(timer);
+  }, [signal]);
+
   return (
-    <section
-      id="contact"
-      className="rounded-2xl border border-white/5 bg-gradient-to-br from-gray-900/60 to-gray-900/20 p-8 shadow-lg shadow-blue-500/5"
-    >
-      <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-        <div className="max-w-xl">
-          <h2 className="text-3xl font-bold text-white">
-            Ready to build your next launch together
-          </h2>
-          <p className="mt-3 text-base text-gray-300">
-            I partner with product leaders to architect and ship user experiences that convert. Send a note with the problem you are solving, your timeline, and the kind of impact you expect — I will reply within a business day.
-          </p>
-          <div className="mt-4 inline-flex items-center rounded-md border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
-            <ClockIcon className="mr-2 h-4 w-4 text-blue-300" />
-            Replies within 24 hours
+    <footer id="contact" aria-labelledby="contact-heading">
+      <div className="wrap">
+        <div className="contact-content">
+          <div className="section-intro">
+            <h2 id="contact-heading">What are you trying to solve?</h2>
+            <p>
+              Tell me who it’s for, how they handle it today, and where they get stuck. I’m happy to talk through a rough idea or a product that’s already in people’s hands.
+            </p>
+            <div className="reply-time"><FiClock /> I’ll reply within one business day</div>
+          </div>
+          <div className="contact-options">
+            <div className="contact-actions">
+              <a href={resumePdf} download onClick={() => { onDownload(); setSignal(value => value + 1); }}
+                aria-label="Download resume" data-started={signal > 0}>
+                {signal > 0 ? <>Download started <FiCheck /></> : <>Download resume <FiDownload /></>}
+              </a>
+              <span className="sr-only" role="status">{signal > 0 && "Resume download started"}</span>
+              <button type="button" aria-haspopup="dialog" onClick={onContact}>Contact Tan <FiSend /></button>
+            </div>
+            {saved.length > 0 && (
+              <div className="saved-work" role="group" aria-label="Saved work">
+                <span>Saved</span>
+                {saved.map(name => (
+                  <button type="button" key={name} aria-label={`Remove ${name}`} onClick={() => toggle(name)}>
+                    {name} <FiX aria-hidden="true" />
+                  </button>
+                ))}
+                <CopyHighlights />
+              </div>
+            )}
+            {contactOptions.map(({ title, description, actionLabel, href, icon: Icon }) => (
+              <div key={title}>
+                <h3><Icon /> {title}</h3>
+                <p>{description}</p>
+                <a href={href} className="text-link" target={href.startsWith("https:") ? "_blank" : undefined} rel="noreferrer">
+                  {actionLabel} <FiArrowUpRight />
+                </a>
+              </div>
+            ))}
           </div>
         </div>
-        <div className="grid w-full max-w-lg gap-4 sm:grid-cols-2">
-          {contactOptions.map(({ title, description, actionLabel, href, icon: Icon }) => (
-            <div
-              key={title}
-              className="flex flex-col justify-between rounded-xl border border-white/5 bg-white/5 p-4"
-            >
-              <div>
-                <Icon className="h-6 w-6 text-blue-300" />
-                <h3 className="mt-3 text-base font-semibold text-white">{title}</h3>
-                <p className="mt-1 text-sm text-gray-400">{description}</p>
-              </div>
-              <a
-                href={href}
-                className="mt-4 inline-flex items-center text-sm font-semibold text-blue-300 hover:text-blue-200"
-              >
-                {actionLabel}
-              </a>
-            </div>
-          ))}
+        <div className="contact-base">
+          <p className="label">Teams I’ve worked with</p>
+          <ul className="inline-list">
+            {trustedBy.map((name) => <li key={name}>{name}</li>)}
+          </ul>
+          <a href="#top" className="back-to-top" aria-label="Back to top"><FiArrowUp /></a>
         </div>
       </div>
-      <div className="mt-8 border-t border-white/5 pt-6">
-        <p className="text-xs uppercase tracking-wide text-gray-500">
-          Trusted by teams at
-        </p>
-        <div className="mt-3 flex flex-wrap gap-3 text-sm font-semibold text-gray-300">
-          {trustedBy.map((name) => (
-            <span
-              key={name}
-              className="rounded-full border border-white/10 bg-white/5 px-3 py-1"
-            >
-              {name}
-            </span>
-          ))}
-        </div>
-      </div>
-    </section>
+      <Seascape scene={scene} dusk signal={signal} />
+    </footer>
   );
 }

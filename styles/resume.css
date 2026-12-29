@@ -1,0 +1,154 @@
+.reader {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+/* Let the margins carry the illustration. The page itself is always opaque. */
+.reader::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url("/assets/images/aegean.webp") center bottom / 100% auto no-repeat;
+  mask-image: linear-gradient(to top, black, transparent min(29vw, 66vh));
+  mix-blend-mode: multiply;
+  opacity: .29;
+  pointer-events: none;
+}
+
+.reader-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-areas: "heading controls actions";
+  align-items: center;
+  min-height: var(--header);
+  padding: 10px clamp(22px, 4vw, 94px);
+  border-bottom: 1px solid var(--rule);
+  font-size: .91rem;
+  font-weight: 520;
+}
+
+.reader-title, .reader-actions, .reader-tools, .reader-bar a, .reader-percent span {
+  display: flex;
+  align-items: center;
+}
+
+.reader-bar svg { width: 18px; height: 18px; flex-shrink: 0; }
+.reader-bar a { min-height: 40px; gap: 7px; }
+.reader-title { grid-area: heading; gap: 10px; }
+.reader-title a { gap: 13px; }
+.reader-title a svg { width: 32px; height: 32px; transition: rotate .5s var(--ease); }
+.reader-title a:hover svg { rotate: -45deg; }
+.reader-title > svg { width: 15px; color: #858b92; }
+.reader-title h1 { color: var(--body); font-weight: 420; }
+.reader-title a:hover, .reader-open:hover { color: var(--blue); }
+.reader-tools { grid-area: controls; justify-content: center; gap: 4px; }
+.reader-tools button, .reader-percent {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  min-width: 40px;
+  border-radius: 8px;
+  transition: background-color .18s, color .18s;
+}
+.reader-tools button:disabled { opacity: .34; cursor: default; }
+.reader-tools button:enabled:hover, .reader-percent:hover { background: rgb(15 39 75 / 6%); }
+.reader-tools button[aria-pressed="true"] { background: rgb(20 70 164 / 9%); color: var(--blue); }
+.reader-percent { padding-inline: 7px; font-size: .875rem; }
+.reader-percent span { gap: 6px; min-width: 56px; justify-content: center; font-variant-numeric: tabular-nums; }
+.reader-percent svg { width: 14px; }
+.reader-percent select {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  cursor: pointer;
+  opacity: 0;
+  font-size: 1rem;
+}
+.reader-percent:has(select:focus-visible) { outline: 2px solid var(--blue); }
+.reader-divider { height: 20px; border-left: 1px solid var(--rule); margin-inline: 9px; }
+.reader-actions { grid-area: actions; justify-self: end; gap: clamp(16px, 1.8vw, 30px); }
+.reader-download {
+  padding: 0 18px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 100px;
+}
+.reader-download:hover { background: var(--blue); }
+.reader-download:focus-visible { outline-color: var(--blue); }
+.reader-download svg { width: 16px; }
+.reader-open svg { transition: transform .25s var(--ease); }
+.reader-open:hover svg { transform: translate(2px, -2px); }
+
+.reader-viewport {
+  padding: clamp(18px, 3.75vh, 40px) clamp(12px, 2.5vw, 54px);
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overflow-anchor: none;
+}
+.reader-viewport:focus-visible { outline-offset: -2px; outline-color: var(--blue); }
+.reader-message, .resume-document { margin: auto; flex: none; }
+.reader-message { font-size: .95rem; color: var(--body); text-align: center; }
+.reader-message a { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.resume-document:empty { display: none; }
+.resume-document {
+  width: max-content;
+  letter-spacing: normal;
+  display: grid;
+  gap: 24px;
+}
+.resume-document .react-pdf__Page {
+  box-shadow: 0 0 0 1px rgb(16 30 53 / 8%), 0 4px 10px rgb(34 47 61 / 5%), 0 16px 54px rgb(34 47 61 / 9%);
+}
+.resume-document .textLayer ::selection { color: transparent; background: rgb(49 116 241 / 24%); }
+
+@media (max-width: 910px) {
+  .reader-bar { padding-inline: 18px; }
+  .reader-open span { display: none; }
+  .reader-open { justify-content: center; width: 40px; }
+  .reader-actions { gap: 6px; }
+}
+@media (max-width: 750px) {
+  .reader-bar {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "heading actions" "controls controls";
+    grid-template-rows: 58px 50px;
+    min-height: 0;
+    padding: 0 16px;
+    font-size: .86rem;
+  }
+  .reader-title { gap: 5px; }
+  .reader-title a { gap: 8px; }
+  .reader-title a svg { width: 26px; height: 26px; }
+  .reader-actions { gap: 1px; }
+  .reader-bar .reader-download { min-height: 36px; padding: 0 13px; }
+  .reader-tools { border-top: 1px solid rgb(16 30 53 / 10%); align-self: stretch; }
+  .reader-tools button { min-width: 44px; min-height: 44px; }
+  .reader-viewport { padding: 16px 10px; }
+  .reader::before { background-size: max(100%, 660px) auto; background-position: right bottom; }
+}
+@media (max-width: 380px) {
+  .reader-bar { padding-inline: 12px; }
+  .reader-title a span { display: none; }
+  .reader-title a { min-width: 36px; }
+}
+
+@page resume { size: A4; margin: 0; }
+@media print {
+  body:has(.reader) { page: resume; background: white; }
+  .reader { display: block; height: auto; background: white; }
+  .reader::before, .reader-bar, .resume-document .textLayer, .resume-document .annotationLayer { display: none; }
+  .reader-viewport, .resume-document { padding: 0; display: block; width: 100%; overflow: visible; }
+  .resume-document .react-pdf__Page { box-shadow: none; break-inside: avoid; }
+  .resume-document canvas { width: 100% !important; height: auto !important; max-height: 296mm; object-fit: contain; }
+}

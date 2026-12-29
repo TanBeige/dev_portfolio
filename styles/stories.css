@@ -1,0 +1,146 @@
+.hero-content { margin-top: max(112px, 20svh); }
+.hero-content .hero-work {
+  margin-top: .85em;
+  font-size: clamp(1rem, 1.28vw, 1.28rem);
+  max-width: min(37vw, 23.8em);
+  line-height: 1.5;
+  letter-spacing: -.021em;
+  text-wrap: pretty;
+}
+.hero-work a {
+  color: var(--ink);
+  font-weight: 555;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 36%, transparent);
+  text-underline-offset: .22em;
+}
+.hero-work a:hover { color: var(--blue); }
+.hero-content .skydive { margin-top: clamp(14px, 2.65svh, 36px); }
+.legacy-anchor { position: absolute; inset: 0 auto auto 0; }
+.bio > p, .more p + p { margin-top: 1em; }
+.bio > p { max-width: 62ch; }
+
+.feature { --highlight: var(--blue); }
+.feature-heading {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 1rem;
+}
+.feature-heading .byline {
+  grid-column: 1 / -1;
+  color: var(--copy);
+  line-height: 1.3;
+  font-size: clamp(.88rem, 1.16vw, 1.13rem);
+  margin-bottom: .7em;
+}
+.feature-heading h2 {
+  font-size: clamp(3rem, min(5.1vw, 8.5svh), 5.7rem);
+  font-weight: 530;
+  letter-spacing: -.06em;
+  line-height: 1.03;
+}
+.feature-heading a { display: inline-flex; align-items: center; gap: .24em; }
+.feature-heading a:hover { color: var(--highlight); }
+.feature-heading a svg {
+  font-size: .44em;
+  opacity: .76;
+  transition: transform .22s var(--ease);
+}
+.feature-heading a:hover svg { transform: translate(3px,-3px); }
+.feature-heading .save-work { color: var(--copy); }
+.feature-heading .save-work:is(:hover,[aria-pressed=true]) { color: var(--highlight); }
+.feature-heading .save-work[aria-pressed=true] svg { fill: var(--highlight); }
+.premise {
+  margin-top: .86em;
+  font-size: clamp(1.18rem, min(1.85vw, 3.36svh), 1.86rem);
+  letter-spacing: -.034em;
+  line-height: 1.34;
+  text-wrap: pretty;
+}
+.feature-numbers {
+  display: flex;
+  justify-content: space-between;
+  gap: 4%;
+  padding-top: clamp(18px, 3svh, 42px);
+  border-top: 1px solid var(--rule);
+}
+.feature-numbers > div { display: flex; flex-direction: column; gap: 5px; }
+.feature-numbers dt { line-height: 1.28; color: var(--copy); font-size: .9em; text-wrap: balance; }
+.feature-numbers dd {
+  order: -1;
+  color: var(--highlight);
+  font-size: clamp(2rem, min(3.4vw, 6svh), 3.7rem);
+  letter-spacing: -.059em;
+  line-height: 1.08;
+  font-weight: 505;
+}
+
+@media (min-width: 901px) and (max-height: 800px) {
+  .feature-numbers { padding-top: 16px; }
+}
+@media (max-width: 1100px) {
+  .hero-content .hero-work { max-width: 45vw; }
+}
+@media (max-width: 900px) {
+  :root:has(.masthead) { --header: 60px; }
+  .masthead.is-solid:has(.skydive) { padding-bottom: 0; }
+  .hero-content .skydive, .masthead > .skydive, .note-bar .note-cue { display: none; }
+  .hero-content .hero-work { max-width: min(80vw, 23em); }
+}
+@media (max-width: 760px) {
+  .hero-content { margin-top: max(100px, 22svh); }
+  .hero-content .hero-work { font-size: 1rem; }
+  .hero-work a { display: inline; padding-block: 3px; }
+  .feature-heading { column-gap: .7rem; }
+  .feature-heading .byline { font-size: .84rem; }
+  .feature-heading h2 { font-size: clamp(2.42rem, 11.5vw, 3.2rem); }
+  .feature-heading .save-work { font-size: .8rem; min-width: auto; }
+  .feature-numbers dt { font-size: .78rem; }
+  .feature-numbers dd { font-size: clamp(1.52rem, 6.9vw, 2.3rem); }
+  .premise { font-size: clamp(1.1rem, 4.67vw, 1.37rem); }
+  .profile .bio > p { font-size: .96rem; }
+}
+@media (max-width: 560px) {
+  .career .entry-logo { margin-inline: auto; }
+  .career .results > div:only-child { width: 100%; }
+  .career .results > div + div { padding-left: 5%; }
+}
+@media (max-width: 375px) {
+  .feature-heading h2 { font-size: 2.27rem; }
+}
+@media (orientation: portrait) {
+  .hero-content .hero-work { max-width: min(83vw, 23em); }
+}
+@media (orientation: portrait) and (max-height: 740px) {
+  .hero-content { margin-top: max(73px, 14svh); }
+  .hero-content .hero-work { margin-top: 10px; font-size: .945rem; }
+}
+@media (orientation: portrait) and (min-aspect-ratio: 3/5) {
+  .hero-content { margin-top: max(74px, 14svh); }
+  .hero h1 { font-size: clamp(3.2rem, 10svh, 6rem); }
+}
+@media (orientation: landscape) and (max-height: 650px) {
+  .hero-content { margin-top: max(65px, 15svh); }
+  .hero-content .hero-work { font-size: .93rem; margin-top: .5em; max-width: min(45vw, 24em); }
+  .hero-content .skydive { margin-top: .55em; }
+}
+@media (orientation: landscape) and (max-height: 490px) {
+  .hero-content .hero-work { font-size: .855rem; line-height: 1.32; max-width: 47vw; }
+  .hero-content .skydive { display: none; }
+}
+
+/* Keep the army challenge reachable from the landing illustration on phones. */
+@media (max-width: 900px) and (orientation: portrait) and (min-height: 654px) {
+  .hero:has(.landscape[data-light=day]) .hero-content .skydive {
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: .4em;
+    font-size: clamp(.84rem, 3.45vw, 1rem);
+    max-width: calc(100vw - var(--margin) * 2);
+  }
+  .hero-content .skydive-quote { margin-left: 0; font-size: inherit; }
+  .hero-content .skydive-quote button { text-align: left; }
+}

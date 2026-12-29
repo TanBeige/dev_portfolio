@@ -1,0 +1,455 @@
+.notes {
+  --ink: #fff9ee;
+  --body: #cbdef0;
+  --highlight: #ffd38a;
+  --rule: #a5d2eb52;
+  color: var(--ink);
+  background: var(--harbor-depth);
+  overflow: clip visible;
+  isolation: auto;
+}
+/* Fade the underside of the printed surface over the moving swell. */
+.notes::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  inset: -36px -3% auto;
+  height: clamp(360px, 40vw, 740px);
+  background: url("/assets/images/aegean-depths.webp") 27% top / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent, #0006 36px, black 92px, black 65%, transparent);
+  transform-origin: center top;
+  transition: opacity var(--light-duration);
+}
+.notes[data-light=sunset]::before { opacity: .78; }
+.notes[data-light=night]::before { opacity: .45; }
+@media (prefers-reduced-motion: no-preference) {
+  main[data-paused=false] .notes::before {
+    animation: refract 9s ease-in-out infinite alternate;
+  }
+}
+@keyframes refract {
+  from { transform: skewX(-2deg); }
+  to { transform: skewX(2deg); }
+}
+
+/* Let the print extend up behind the demo, then turn the sand into
+   the paper under the architect's tools. */
+.seabed {
+  --seabed-sand: #f8e5c9;
+  --print-height: min(100vw / 3, 650px);
+  position: relative;
+  display: grid;
+  /* The helmet crest starts 54% of the way up the print. */
+  margin-top: calc(var(--print-height) * .56 + 6px);
+  background: linear-gradient(var(--seabed-sand), var(--paper) 85%);
+  pointer-events: none;
+}
+.seabed::before {
+  content: "";
+  position: absolute;
+  inset: auto -1.5% calc(100% - 1px);
+  height: var(--print-height);
+  background:
+    linear-gradient(to top, var(--seabed-sand), transparent 7%),
+    url("/assets/images/aegean-seabed.webp") center bottom / 100% 100% no-repeat;
+  mask-image:
+    linear-gradient(transparent, black 35%),
+    radial-gradient(ellipse 24% 20% at 76% 33%, transparent 50%, black);
+  mask-composite: intersect;
+}
+/* The SVG ends at the point of the dividers on the same 1200 × 180 grid. */
+.drafting-wave {
+  position: relative;
+  width: min(85%, 1080px);
+  margin-top: -20px;
+  color: var(--blue);
+}
+.drafting-wave img {
+  position: absolute;
+  width: 22.5%;
+  top: 0;
+  right: 0;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .drafting-wave { view-timeline-name: --draft; }
+    .drafting-wave svg g:first-child {
+      transform-origin: left 80%;
+      animation: trace-voice linear both;
+      animation-timeline: --draft;
+      animation-range: entry 0% cover 40%;
+    }
+  }
+}
+@keyframes trace-voice { from { transform: scaleY(.28); } }
+.notes .wrap {
+  --blue: #90e3f4;
+  --sun: #ffb36b;
+  z-index: 1;
+  padding-bottom: 0;
+  display: grid;
+  grid-template-columns: 46% 46%;
+  grid-template-areas: "demo story" "demo metrics";
+  column-gap: 8%;
+  row-gap: clamp(26px, 4.5svh, 60px);
+}
+.notes-story { grid-area: story; align-self: end; }
+.notes-story > p:not(.premise) {
+  color: var(--body);
+  line-height: 1.55;
+  margin-top: 1em;
+  text-wrap: pretty;
+}
+.notes-story strong { color: var(--ink); font-weight: 550; }
+.notes .feature-numbers { grid-area: metrics; }
+.notes .feature-numbers dd { font-variant-numeric: lining-nums; }
+
+.note-demo {
+  grid-area: demo;
+  position: relative;
+  align-self: center;
+  min-width: 0;
+  overflow-anchor: none;
+}
+.note-art {
+  width: 100%;
+  aspect-ratio: 600/320;
+  color: var(--blue);
+  position: relative;
+  pointer-events: none;
+}
+.note-art > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.note-art canvas, .signal-shield { transition: transform .58s var(--ease), opacity .3s; }
+/* The result occupies the original wave and prompt's space. Keeping the
+   wave in the grid reserves its height as the column changes width. */
+.note-demo[data-result=true] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.note-demo[data-result=true] .note-art {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+@media (min-width: 901px) {
+  .notes:has(.note-result)::before { opacity: .32; }
+  .note-demo[data-result=true] .note-art { margin-bottom: 222px; }
+  .note-prompt { min-height: 222px; }
+}
+.note-demo[data-result=true] .note-art canvas { transform: translateY(calc(85px - 50%)); }
+.note-demo[data-result=true] .signal-shield { transform: translateY(-20%) scale(.28); opacity: 0; }
+.note-demo[data-view=recording] .signal-echo { animation: note-pulse 2.2s ease-in-out infinite alternate; }
+@keyframes note-pulse { to { opacity: .74; } }
+
+.note-prompt { text-align: center; padding: 12px 0 10px; }
+.note-prompt h3 {
+  font-size: clamp(1.45rem, 2.1vw, 2.1rem);
+  font-weight: 535;
+  line-height: 1.25;
+  letter-spacing: -.044em;
+  text-wrap: balance;
+}
+.note-prompt time { font-variant-numeric: tabular-nums; color: var(--highlight); }
+.note-prompt p { color: var(--body); margin-top: .28em; text-wrap: balance; }
+.note-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.65em;
+  margin-top: 1.3em;
+}
+.note-actions button, .note-top button, .note-footer button {
+  display: inline-flex;
+  gap: .55em;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  font-weight: 540;
+  letter-spacing: -.018em;
+  color: var(--blue);
+  transition: transform .2s var(--ease), background-color .2s, color .2s;
+}
+.note-actions .action {
+  background: var(--highlight);
+  color: var(--harbor-depth);
+  font-size: 1em;
+  padding: .8em 1.35em;
+}
+.note-actions .action svg { transform: none; }
+.note-actions .action:hover { background: var(--ink); }
+.note-actions .note-stop { background: #ff9c7b; }
+.note-actions .note-stop:hover { background: #ffb89e; }
+.note-actions .note-stop svg, .sample-play svg { fill: currentColor; }
+.note-actions button:active, .note-transport button:active { transform: scale(.97); }
+.note-actions button:not(.action):hover, .note-top button:hover, .note-footer button:hover { color: var(--ink); }
+.note-privacy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: .45em;
+  color: var(--body);
+  font-size: .79em;
+  margin-top: .5em;
+  min-height: 40px;
+}
+.note-privacy span { display: inline-flex; align-items: center; gap: .45em; }
+.note-privacy button { color: var(--blue); text-decoration: underline; text-underline-offset: .2em; margin-left: .55em; min-height: 40px; }
+.note-privacy button:hover { color: var(--ink); }
+.note-meter {
+  display: flex;
+  width: min(330px, 100%);
+  align-items: center;
+  gap: .85em;
+  font-variant-numeric: tabular-nums;
+}
+.note-meter [role=meter] {
+  flex: 1;
+  background: var(--rule);
+  height: 10px;
+  mask-image: repeating-linear-gradient(to right, black 0 3px, transparent 3px 5px);
+}
+.note-meter [role=meter] div {
+  height: 100%;
+  background: var(--blue);
+  transform-origin: left;
+  transition: transform 90ms linear;
+}
+.note-meter span:last-child { min-width: 6.5em; justify-content: end; }
+.note-meter [data-hot=true], .note-warning { color: var(--sun); }
+.note-meter:has([data-hot=true]) [role=meter] div { background: var(--sun); }
+.note-result {
+  grid-area: 1 / 1;
+  font-size: .96em;
+}
+.note-top, .note-panels, .note-switch, .note-footer { animation: rise .33s .18s var(--ease) backwards; }
+.note-top, .note-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.note-top { min-height: 50px; }
+.note-top h3 { font-size: 1.23em; letter-spacing: -.032em; font-weight: 550; }
+.note-top button, .note-footer button { font-size: .92em; }
+.note-transport {
+  display: grid;
+  grid-template-columns: 60px minmax(0,1fr) 100px;
+  height: 70px;
+  align-items: center;
+  font-size: .84em;
+  color: var(--body);
+  font-variant-numeric: tabular-nums;
+  animation: rise .3s .28s var(--ease) backwards;
+}
+.note-transport span { justify-self: end; }
+.note-transport button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 1.1rem;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--harbor-depth);
+}
+.note-transport button:focus-visible { outline-color: var(--blue); }
+.note-transport button:hover { background: var(--ink); }
+.note-transport input { opacity: 0; width: 100%; height: 52px; cursor: ew-resize; }
+.note-transport:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; }
+.note-transport button:disabled { opacity: .55; cursor: progress; }
+.note-review { color: var(--body); font-size: max(13px, .88em); }
+.note-mix, .note-versions, .note-mix label, .note-download, .note-levels summary {
+  display: flex;
+  align-items: center;
+}
+.note-mix { gap: .6em; justify-content: space-between; }
+.note-versions {
+  border: 1px solid var(--rule);
+  border-radius: 2em;
+  padding: 3px;
+}
+.note-versions button {
+  padding: 0 .95em;
+  min-height: 36px;
+  letter-spacing: -.02em;
+  border-radius: inherit;
+  font-weight: 530;
+  transition: background-color .15s, color .15s;
+}
+.note-versions button:hover { color: var(--blue); }
+.note-versions button[aria-pressed=true] { background: var(--blue); color: var(--harbor-depth); }
+.note-fan { display: flex; align-items: center; color: var(--body); font-size: max(13px, .88em); }
+.note-mix label, .note-fan, .note-download { cursor: pointer; min-height: 44px; gap: .45em; }
+.note-mix input, .note-fan input { accent-color: var(--blue); width: 1.12em; height: 1.12em; cursor: pointer; }
+.note-download { color: var(--blue); font-weight: 540; justify-content: center; }
+.note-download svg { font-size: 1.2em; }
+.note-download:hover, .note-mix label:hover { color: var(--ink); }
+.note-levels summary {
+  min-height: 40px;
+  gap: .95em;
+  font-size: max(12px, .92em);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  list-style: none;
+}
+.note-levels summary::-webkit-details-marker { display: none; }
+.note-levels summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 4px auto;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.note-levels[open] summary::after { transform: rotate(225deg); margin-block: 4px 0; }
+.note-levels summary:hover { color: var(--blue); }
+.note-review p { line-height: 1.5; text-wrap: pretty; margin-bottom: .55em; }
+.note-reduction strong { color: var(--blue); font-weight: 550; }
+.note-review ~ .note-switch { margin-top: 0; }
+/* The audio controls also have a narrow column just above the two-column
+   breakpoint. Use the same layout breakpoints as the surrounding story. */
+@media (max-width: 510px), (min-width: 901px) and (max-width: 1100px) {
+  .note-versions button { padding-inline: .72em; }
+  .note-mix { gap: .4em; font-size: 13px; }
+  .note-download { width: 36px; }
+  .note-download span { display: none; }
+}
+@media (max-width: 375px) {
+  .note-top { gap: 4px; font-size: .9em; }
+  .note-top .note-reset svg { display: none; }
+  .note-unit { display: none; }
+  .note-versions button { padding-inline: .58em; }
+  .note-levels summary { gap: .6em; }
+}
+.note-switch {
+  display: flex;
+  align-items: center;
+  gap: 1.35em;
+  border-bottom: 1px solid var(--rule);
+  margin-top: 1em;
+}
+.note-switch button {
+  color: var(--body);
+  min-height: 46px;
+  font-weight: 540;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.note-switch button:is([aria-pressed=true],:hover) { color: var(--blue); }
+.note-switch [aria-pressed=true] { border-color: var(--sun); }
+.note-score { display: flex; align-items: center; gap: .15em; margin-left: auto; font-size: .9em; color: var(--blue); font-weight: 535; }
+.note-score svg { width: 1.4em; color: #567899; }
+.note-score svg:last-child { margin-right: .35em; }
+.note-score .earned { color: var(--sun); animation: earn-star .56s .36s var(--ease) backwards; }
+.note-score .earned:nth-child(2) { animation-delay: .49s; }
+.note-score .earned:nth-child(3) { animation-delay: .62s; }
+@keyframes earn-star {
+  from { transform: rotate(-50deg) scale(.4); opacity: 0; }
+  52% { transform: rotate(10deg) scale(1.35); }
+}
+.note-panels {
+  display: grid;
+  align-items: center;
+  min-height: 13.6em;
+  border-bottom: 1px solid var(--rule);
+  padding-block: .7em;
+  overflow-wrap: anywhere;
+}
+.note-panels > div { grid-area: 1 / 1; min-width: 0; }
+.note-panels [aria-hidden=true] { visibility: hidden; pointer-events: none; }
+.note-transcript {
+  font-size: clamp(1.2rem, 1.63vw, 1.64rem);
+  line-height: 1.55;
+  letter-spacing: -.032em;
+  max-height: 11em;
+  overflow-y: auto;
+}
+.note-transcript span { transition: color .17s, background-color .22s; }
+.note-transcript span[data-phrase] { color: var(--blue); font-weight: 530; }
+.note-transcript span.speaking { background-color: var(--highlight); color: var(--harbor-depth); }
+.note-transcript span.upcoming { color: #a1bcd3; }
+.note-transcript[aria-hidden=false] span {
+  animation: note-ink .32s var(--ease) calc(28ms * var(--word)) backwards;
+}
+@keyframes note-ink { from { opacity: 0; } }
+.note-brief { display: grid; gap: .24em; }
+.note-detail {
+  min-height: 44px;
+  user-select: text;
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr) 1em;
+  align-items: center;
+  gap: 1em;
+  text-align: left;
+  line-height: 1.32;
+  padding-block: .38em;
+}
+.note-detail span { font-size: .9em; color: var(--body); }
+.note-detail strong { font-size: 1.12em; font-weight: 530; color: var(--blue); letter-spacing: -.026em; }
+.note-detail:disabled strong { color: var(--body); font-weight: 415; }
+.note-detail svg { opacity: .48; }
+.note-detail:hover svg, .note-detail:focus-visible svg { opacity: 1; }
+.note-detail:hover:enabled strong { text-decoration: underline; text-underline-offset: 4px; }
+.note-footer { margin-top: .65em; }
+.note-message { color: var(--body); text-wrap: pretty; margin-block: 1em; }
+.note-editor { display: grid; margin-top: .8em; }
+.note-editor label { font-weight: 550; margin-bottom: .54em; }
+.note-editor textarea {
+  font-size: max(16px, 1em);
+  min-height: 8em;
+  background-color: #001839ab;
+  padding: 1em;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  resize: vertical;
+  color: var(--ink);
+}
+.note-editor textarea::placeholder { color: #a1bcd3; }
+
+@media (max-width: 1100px) {
+  .notes .wrap { grid-template-columns: 46% 49%; column-gap: 5%; }
+  .notes .feature-numbers dt { font-size: .79em; }
+}
+@media (max-width: 900px) {
+  .notes::before {
+    background-size: auto 100%;
+    background-position: 16% top;
+    mask-image: linear-gradient(transparent, #0006 36px, black 72px, #0005 112px, transparent);
+  }
+  .drafting-wave { width: 94%; margin-top: -8px; }
+  .notes .wrap {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "story" "demo" "metrics";
+    max-width: 610px;
+    row-gap: 32px;
+    padding-top: 64px;
+  }
+  .note-demo { width: min(100%, 520px); justify-self: center; }
+  .note-result { min-height: 435px; }
+}
+@media (max-width: 560px) {
+  .drafting-wave { width: 111%; justify-self: end; margin-right: 3%; }
+  .drafting-wave svg g { stroke-width: 1.7; }
+  .drafting-wave svg g:first-child path:nth-child(even) { display: none; }
+  .notes .wrap { row-gap: 24px; padding-top: 54px; }
+  .notes-story > p:not(.premise) { font-size: .94rem; margin-top: .85em; }
+  .note-prompt { padding: 4px 0; }
+  .note-actions { gap: 1.25em; font-size: .92rem; }
+  .note-privacy { font-size: .76rem; }
+  .note-detail { grid-template-columns: 4.8em minmax(0, 1fr) 1em; gap: .7em; }
+  .note-detail strong { font-size: 1.04em; }
+  .note-switch { gap: 1.05em; }
+  .note-transport { font-size: .79em; }
+  .note-transcript { font-size: 1.15rem; }
+  .note-score svg { width: 1.14em; }
+  .notes .feature-numbers dt { font-size: .76em; }
+}
+@media (max-width: 375px) {
+  .note-actions { font-size: .84rem; gap: 1em; }
+  .note-actions .action { padding-inline: 1em; }
+  .note-switch { gap: .85em; font-size: .94em; }
+  .note-score { font-size: .85em; }
+  .note-score svg { width: .98em; }
+}

@@ -1,0 +1,859 @@
+/* Shared sand, cliff and cove */
+.impact {
+  container: deepvest / inline-size;
+  /* Let the near face of the wave reach into NotesBot. */
+  overflow: clip visible;
+  z-index: 1;
+  --water-height: clamp(108px, min(9.5vw, 18svh), 202px);
+  --night-horizon: #45618a;
+  --village-height: clamp(42px, min(4vw, 6.8svh), 84px);
+  --shore-gap: clamp(14px, 2.2svh, 34px);
+  --highlight: var(--blue);
+  --copy: #324565;
+  --rule: #0e35683a;
+  margin-top: -2px;
+  background: linear-gradient(var(--headland-sand), #fdf1df min(8vw, 90px), #fbf6ea 40%, #ffedd4 77%, var(--sand));
+}
+/* Fade in the night sky behind the sand and end it at the waterline. */
+.impact::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 var(--water-height);
+  pointer-events: none;
+  background: linear-gradient(#061022, #0a1b39 46%, #132f59 86%, var(--night-horizon));
+  opacity: 0;
+  transition: opacity var(--light-duration);
+}
+.impact[data-light=night] {
+  --highlight: #ffd38a;
+  --copy: #d4e2f5;
+  --rule: #a5d2eb52;
+  color: #fff9ee;
+}
+.impact[data-light=night]::before { opacity: 1; }
+.impact :is(.impact-intro, .byline, .byline strong, .deepvest-outcomes dt, .deepvest-outcomes dd, .deepvest-links) {
+  transition: color .085s .18s;
+}
+/* Clip the light to the section without isolating the button behind the
+   mobile intro. The water in the neighboring layer can still overflow. */
+.beacon-frame {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.beacon {
+  --lamp-x: 13.7%;
+  --lamp-y: calc(100% * 134 / 588);
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 96%;
+  height: calc(100% - var(--water-height));
+}
+/* Register both parts of the print at the horizon. Only the upper 588px
+   scale with the copy. The remaining 230px follow the depth of the cove. */
+.beacon::before, .beacon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: white;
+  background-repeat: no-repeat;
+  transition: background-color var(--light-duration);
+  filter: saturate(1.34) brightness(1.055);
+}
+.beacon::before {
+  /* Leave the flame and lantern room in the original warm ink. */
+  background-image: var(--headland-print),
+    radial-gradient(ellipse 13% 60% at var(--lamp-x) var(--lamp-y), white 10%, #ffffff80 43%, transparent);
+  background-size: 100% calc(100% * 818 / 588), 100% 100%;
+  background-blend-mode: multiply, normal;
+  clip-path: url(#headland-outline);
+  mask-image: linear-gradient(transparent, black 14%);
+}
+.beacon::after {
+  inset-block: 100% auto;
+  height: calc(var(--water-height) * .87);
+  background-image: var(--headland-print);
+  background-blend-mode: multiply;
+  background-position: left bottom;
+  background-size: 100% calc(100% * 818 / 230);
+  mask-image: url(#headland-surf);
+}
+.impact[data-light=night] .beacon::before,
+.impact[data-light=night] .beacon::after { background-color: #527dc1; }
+.headland {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100cqw;
+  height: clamp(80px, 11vw, 228px);
+  mask-image: linear-gradient(black 4%, transparent 88%);
+  mask-repeat: no-repeat;
+  background: linear-gradient(var(--headland-sand), transparent);
+}
+.impact[data-light=night] .headland {
+  z-index: 1;
+  mask-size: 100% min(10vw, 15svh);
+}
+.headland canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: .54;
+}
+.headland::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sand-shadow);
+  mix-blend-mode: darken;
+}
+.fire, .beacon-dial, .beam, .beacon-button {
+  position: absolute;
+  left: var(--lamp-x);
+  top: var(--lamp-y);
+  transform: translate(-50%, -50%);
+}
+.beacon-dial {
+  width: 11.5%;
+  color: var(--blue);
+  opacity: .65;
+  transition: color var(--light-duration), opacity var(--light-duration);
+}
+.fire {
+  width: 11%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, #ffad3573, #ffae4738 38%, transparent);
+  animation: lantern 3.8s ease-in-out infinite alternate;
+}
+.impact[data-light=night] .beacon-dial { color: #ffcf82; opacity: .92; }
+.impact[data-light=night] .fire {
+  width: 25%;
+  background: radial-gradient(closest-side, #fffbd8, #ffd35dbf 6%, #ff942968 22%, #ff9c3728 53%, transparent);
+  mix-blend-mode: screen;
+}
+@keyframes lantern {
+  from { opacity: .52; transform: translate(-50%, -50%) scale(.72); }
+  to { opacity: .98; transform: translate(-50%, -50%) scale(1.06); }
+}
+.beacon-button {
+  z-index: 3;
+  width: clamp(44px, 4vw, 76px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  pointer-events: auto;
+  user-select: none;
+  background: transparent;
+}
+.beacon-button:is(:hover,:focus-visible) {
+  border-color: #c97220;
+  box-shadow: 0 0 24px #ffbf5466, inset 0 0 20px #ffcb7955;
+}
+.beam {
+  transform-origin: left center;
+  height: 100%;
+  opacity: .78;
+  transition: opacity .28s, transform .38s var(--ease), width .38s var(--ease);
+}
+.beam::before, .beam::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+}
+.beam::before {
+  width: 100%;
+  height: clamp(75px, 8vw, 154px);
+  transform: translateY(-50%);
+  clip-path: polygon(0 49%,100% 0,100% 100%,0 51%);
+  background: linear-gradient(90deg,#ffac30,#fb93226b 7vw,#e3982e27 21vw,#ffd9891c 57%,#ffab431a 77%,transparent);
+}
+/* The core and the wider cone pivot together. Soften the spill near
+   the sand and the water without blurring the engraving underneath. */
+.beam::after {
+  --axis: var(--lamp-y);
+  --radius: 125%;
+  transform: translateY(calc(-1 * var(--axis)));
+  width: 115%;
+  height: 100%;
+  background: radial-gradient(ellipse 100% var(--radius) at 0 var(--axis),
+    #fffbd6, #ffcf69cc 9%, #ffc5665c 25%, #ffd2844f 61%, #ffc46732 85%, transparent);
+  mask-image:
+    conic-gradient(at 0 var(--axis), transparent 10deg, #0004 48deg, #0007 76deg, #000a 77deg,
+      #000b 85deg, black 90deg, #000c 95deg, #0009 108deg, #0007 109deg, #0005 124deg, transparent 150deg),
+    linear-gradient(transparent, black 14%, black 65%, transparent);
+  mask-composite: intersect;
+  /* Keep the antialiased edge of the masks inside the flame. */
+  clip-path: inset(0 0 0 1px);
+  opacity: 0;
+  transition: opacity var(--light-duration);
+}
+.impact[data-light=night] .beam { opacity: .94; mix-blend-mode: screen; }
+.impact[data-light=night] .beam::before { opacity: .65; }
+.impact[data-light=night] .beam::after { opacity: 1; }
+.beacon:has(.beacon-button:is(:hover,:focus-visible)) .beam { opacity: 1; }
+
+/* A single waterline registers the distant coast, moving ships and surf.
+   The parallel strokes on the near edge carry through to the voice trace. */
+.harbor {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--water-height);
+  pointer-events: none;
+}
+/* Dim the crests along with the shafts of light below them. */
+.harbor::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -60%;
+  background: linear-gradient(transparent 10%, var(--harbor-depth) 57%, transparent);
+  opacity: 0;
+  transition: opacity var(--light-duration);
+}
+.impact[data-light=night] .harbor::after { opacity: .44; }
+.harbor-islands, .harbor-village {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  mix-blend-mode: multiply;
+}
+.harbor-islands {
+  --island-height: 3.5vw;
+  left: 18%;
+  width: 62%;
+  height: var(--island-height);
+  /* Crop the banner at its horizon so its water doesn't double the cove's. */
+  background: url("/assets/images/aegean.webp") 32% calc(48.5% + var(--island-height) * .515) / 160% auto no-repeat;
+  mask-image: linear-gradient(transparent, #000 66%), linear-gradient(to right,#000 63%,transparent);
+  mask-composite: intersect;
+  opacity: .66;
+}
+.harbor-village {
+  right: 0;
+  height: var(--village-height);
+  aspect-ratio: 4.8;
+  background: url("/assets/images/olive-inlet.webp") 100% 70% / 225% auto no-repeat;
+  mask-image: linear-gradient(to right,transparent,#000 28%);
+  opacity: .72;
+}
+.harbor-gulls {
+  position: absolute;
+  bottom: 119%;
+  left: 57%;
+  width: clamp(55px, 6.6vw, 120px);
+  color: #3d64a4;
+}
+.impact[data-light=night] .harbor-gulls { color: #c0d9ff; }
+.impact[data-light=night] .channel { --sand: var(--night-horizon); }
+.channel {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background:
+    linear-gradient(var(--sand), transparent 3px),
+    linear-gradient(#28608480, #004659a8 51%, #012342de),
+    url("/assets/images/aegean.webp") 20% 63% / 145% 465% no-repeat;
+}
+.channel::before, .channel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.channel::before {
+  z-index: 1;
+  background: radial-gradient(ellipse 38% 68% at 0 15%, #031e49 52%, transparent);
+}
+.channel::after {
+  /* Overlap the deep blue to cover fractional pixels at the join. */
+  bottom: -2px;
+  background:
+    linear-gradient(to top, var(--harbor-depth), #03405ad9 12%, #003c5677 35%, transparent 70%),
+    url("/assets/images/pharos-waves.webp") left bottom / 138% 370% no-repeat;
+  mask-image: linear-gradient(transparent 29%,#000 76%);
+}
+.channel canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 200%;
+}
+.channel .water-fallback { height: 80%; }
+/* Without WebGL let the printed lines rock around the waterline. */
+main[data-paused=false] .channel:has(.water-fallback)::after {
+  transform-origin: center bottom;
+  animation: printed-swell 4.5s ease-in-out infinite alternate;
+}
+@keyframes printed-swell {
+  from { transform: scale(1.08, .965) translateX(-3%); }
+  to { transform: scale(1.08, 1.035) translateX(3%); }
+}
+.harbor-fleet {
+  position: absolute;
+  z-index: 1;
+  width: clamp(82px, min(7.1vw, var(--water-height) * .84), 156px);
+  aspect-ratio: 1.6;
+  bottom: 43%;
+  left: 56%;
+  transform: translateX(calc(var(--visited) * 8vw));
+  transition: transform 1.8s cubic-bezier(.23,.52,.32,1);
+}
+.harbor-fleet .galley { inset: auto 0 0 auto; width: 100%; }
+.harbor-fleet .galley:first-child { width: 46%; right: 243%; bottom: 43%; }
+.harbor-fleet .galley:nth-child(2) { width: 69%; right: 136%; bottom: 19%; }
+/* Lift the wake and reflection with the boat. The hull levels out at
+   each crest and trough, pitching most on the slope between them. */
+main[data-paused=false] .harbor-fleet .galley {
+  --half-wave: calc(2s + .2s * var(--ship));
+  --phase: calc(-1.4s * var(--ship));
+  animation: launch .55s var(--ease) backwards,
+    harbor-swell var(--half-wave) ease-in-out var(--phase) infinite alternate;
+}
+main[data-paused=false] .harbor-fleet .hull {
+  animation: harbor-pitch var(--half-wave) ease-in-out calc(var(--phase) - var(--half-wave) / 2) infinite alternate;
+}
+@keyframes harbor-swell {
+  from { translate: 0 -3.2%; }
+  to { translate: 0 3.2%; }
+}
+@keyframes harbor-pitch {
+  from { transform: rotate(-2.5deg); }
+  to { transform: rotate(2.5deg); }
+}
+.sail-reflection { animation: reflection 2.2s ease-in-out calc(-.6s * var(--ship)) infinite alternate; }
+@keyframes reflection {
+  from { opacity: .32; transform: translate(-2px, 0); }
+  to { opacity: .68; transform: translate(2px, 2px); }
+}
+
+/* The case study */
+.impact .wrap {
+  --case-width: clamp(940px, 135svh, 1190px);
+  z-index: 2;
+  width: min(65vw, var(--case-width));
+  margin-left: max(30.5%, 63% - var(--case-width) / 2);
+  padding-block: clamp(32px, 5.4svh, 72px) calc(var(--water-height) + var(--shore-gap));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(352px, 44%);
+  grid-template-areas: "intro work" "outcomes work" "links work";
+  gap: clamp(9px, 1.4svh, 18px) 7.5%;
+}
+.impact-intro { grid-area: intro; align-self: end; }
+.impact .feature-heading { display: block; }
+.impact .byline { margin-bottom: .65em; font-size: .91em; letter-spacing: -.014em; }
+.impact .byline strong { font-weight: 600; color: var(--highlight); }
+.impact .byline span::before { content: "·"; margin: 0 .44em 0 .2em; }
+.impact .feature-heading h2 {
+  font-size: clamp(2.25rem, min(3.4vw, 6.2svh), 4.06rem);
+  font-weight: 550;
+  letter-spacing: -.054em;
+  text-wrap: balance;
+}
+.deepvest-highlights {
+  container: highlights / inline-size;
+  display: grid;
+  gap: .44em;
+  margin-block: .85em .22em;
+  font-size: clamp(1rem, min(1.16vw, 2.4svh), 1.23rem);
+  line-height: 1.34;
+  font-weight: 500;
+  letter-spacing: -.018em;
+}
+.deepvest-highlights li {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  text-wrap: balance;
+}
+.deepvest-highlights svg {
+  width: clamp(2.65em, 6.6svh, 3.2em);
+  flex: none;
+  color: var(--deep-blue);
+}
+.impact[data-light=night] .deepvest-highlights svg { filter: drop-shadow(0 0 1px #b4d5ff96); }
+@container highlights (max-width: 24em) {
+  .deepvest-highlights span { max-width: 13.5em; }
+}
+.deepvest-outcomes {
+  grid-area: outcomes;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-top: clamp(10px, 1.45svh, 20px);
+  gap: 0;
+}
+.deepvest-outcomes > div + div { border-left: 1px solid var(--rule); padding-left: 12%; }
+.deepvest-outcomes dd {
+  font-size: clamp(2rem, min(3.1vw, 5.5svh), 3.55rem);
+  line-height: 1.04;
+  font-weight: 540;
+  letter-spacing: -.051em;
+  white-space: nowrap;
+}
+.deepvest-outcomes dt { max-width: 14em; font-size: .85em; line-height: 1.4; }
+.deepvest-links {
+  grid-area: links;
+  align-self: start;
+  display: flex;
+  gap: 1.65em;
+  font-size: .95em;
+  font-weight: 500;
+  color: var(--copy);
+}
+.deepvest-links .save-work { font: inherit; color: inherit; min-width: auto; }
+.deepvest-links a { display: inline-flex; align-items: center; gap: .35em; min-height: 44px; }
+.deepvest-links a svg { font-size: 1.16em; }
+.deepvest-links :is(a, .save-work):is(:hover, [aria-pressed=true]) { color: var(--highlight); }
+.deepvest-links .save-work[aria-pressed=true] svg { fill: var(--highlight); }
+
+/* DeepVest contributions */
+.deepvest-work {
+  grid-area: work;
+  align-self: center;
+  margin-bottom: calc(var(--village-height) - var(--shore-gap) + .5em);
+  position: relative;
+  container: preview / inline-size;
+  color: #fffaf0;
+  --muted: #c3d8f7;
+  --gold: #ffd289;
+  --stocks: #86b7ff;
+  --bonds: var(--gold);
+  --cash: #7bdccb;
+  --plot-edge: #0d2a55;
+  background: radial-gradient(ellipse 120% 88% at 0 0, #174783, transparent 85%),
+    linear-gradient(155deg,#0c3168,#061e48);
+  box-shadow: 0 22px 50px -15px #4e361f46, 0 3px 8px #4a372618, inset 0 0 0 1px #04215880;
+  border-radius: 18px;
+}
+.impact[data-light=night] .deepvest-work {
+  box-shadow: 0 22px 50px -15px #000b1cb3, inset 0 0 0 1px #abcfff4d, inset 18px 14px 38px -32px #ffdc8c80;
+}
+.work-header, .work-header h3, .work-tabs, .work-tabs button,
+.portfolio-balance, .portfolio-balance span, .report-download, .report-download strong,
+.example-controls, .example-controls button, .phone-preview button {
+  display: flex;
+  align-items: center;
+}
+.work-header {
+  justify-content: space-between;
+  padding: 4.4% 5.8% 1.65%;
+  font-size: .82rem;
+  color: var(--muted);
+}
+.work-header h3 {
+  font-size: 1.1rem;
+  line-height: 1.3;
+  font-weight: 580;
+  gap: .5em;
+  letter-spacing: -.03em;
+  color: #fffaf0;
+}
+.deepvest-mark {
+  width: 1.35em;
+  aspect-ratio: 1;
+  background: url("/assets/images/deepvest.png") center / 160% no-repeat;
+  filter: brightness(1.38);
+  mix-blend-mode: screen;
+}
+.work-tabs {
+  margin: 0 5.8%;
+  justify-content: space-between;
+  border-bottom: 1px solid #bfd1fb3d;
+}
+.work-tabs button {
+  position: relative;
+  gap: .39em;
+  font-size: clamp(.8rem, 3.26cqw, .97rem);
+  font-weight: 505;
+  min-height: 44px;
+  letter-spacing: -.018em;
+  color: var(--muted);
+}
+.work-tabs button svg { font-size: 1.1em; }
+.work-tabs button::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transition: transform .22s var(--ease);
+}
+.work-tabs button[aria-selected=true]::after { transform: scaleX(1); }
+.work-tabs button:is([data-lit=true],[aria-selected=true],:focus-visible) { color: var(--gold); }
+.impact[data-light=night] .work-tabs button[data-lit=true] {
+  color: #ffdf9f;
+  text-shadow: 0 0 14px #ffbf5f80;
+}
+.impact[data-light=night] .work-tabs button::before {
+  content: "";
+  position: absolute;
+  inset: -100% -85%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, #ffca6c38, transparent);
+  opacity: 0;
+  transition: opacity .38s var(--ease);
+}
+.impact[data-light=night] .work-tabs button[data-lit=true]::before { opacity: 1; }
+/* Reserve the tallest view so changing tabs never shifts the shoreline. */
+.work-panels {
+  display: grid;
+  padding: 4.4% 5.8% 4.8%;
+  font-size: clamp(.9rem, 3.65cqw, 1.02rem);
+  line-height: 1.45;
+  letter-spacing: -.014em;
+  color: var(--muted);
+}
+.work-panels [role="tabpanel"] {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: .9em;
+  min-width: 0;
+  min-height: clamp(276px, 69cqw, 322px);
+}
+.work-panels [role="tabpanel"][aria-hidden="true"],
+.chart-examples > [aria-hidden="true"] { visibility: hidden; }
+.work-panels [role="tabpanel"][aria-hidden="false"] { animation: rise .24s var(--ease); }
+.work-panels h4 {
+  font-size: clamp(1.24rem, 5.6cqw, 1.65rem);
+  font-weight: 570;
+  line-height: 1.12;
+  letter-spacing: -.037em;
+  text-wrap: balance;
+  color: #fffaf0;
+  margin-bottom: .43em;
+}
+.work-panels p { text-wrap: pretty; }
+.report-results {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5%;
+}
+.report-results > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: .3em;
+}
+.report-results > div + div {
+  padding-left: 10%;
+  border-left: 1px solid #bfd1fb40;
+}
+.report-results dd {
+  color: var(--gold);
+  font-size: 2.1em;
+  font-weight: 550;
+  line-height: 1.05;
+  letter-spacing: -.048em;
+}
+.report-results abbr { text-decoration: none; }
+.report-results dt { font-size: .88em; line-height: 1.32; text-wrap: balance; }
+.report-download {
+  gap: 1.16em;
+  border-top: 1px solid #bfd1fb3d;
+  padding-top: 1.1em;
+  color: #fffaf0;
+  font-weight: 550;
+}
+.report-thumbnail {
+  position: relative;
+  width: 2.9em;
+  aspect-ratio: .77;
+  display: grid;
+  align-items: center;
+  padding: .4em;
+  color: var(--blue);
+  --plot-edge: var(--paper);
+  background: #fffbf2;
+  border-radius: .14em;
+  box-shadow: .22em .22em #a4bbd2, 0 .38em .8em #02132c4d;
+  transform: rotate(-5deg);
+  transition: transform .23s var(--ease);
+}
+.report-thumbnail::before, .report-thumbnail::after {
+  content: "";
+  border-top: 2px solid currentColor;
+  border-bottom: 1px solid #b8cbe1;
+  height: .45em;
+}
+.report-thumbnail::after { border-top-color: #b8cbe1; }
+.report-thumbnail svg { width: 100%; height: 1.2em; }
+.report-thumbnail .trend-line { stroke-width: 6; }
+.report-download strong, .example-controls button, .phone-preview button {
+  font-weight: 550;
+  color: var(--gold);
+  gap: .42em;
+}
+.report-download strong { margin-top: .26em; font-size: .92em; }
+.report-download:hover .report-thumbnail { transform: translateY(-2px); }
+.report-download:hover strong, .example-controls button:hover, .phone-preview button:hover {
+  text-decoration: underline;
+  text-underline-offset: .24em;
+}
+.deepvest-work :focus-visible { outline-color: var(--gold); }
+.work-example { border-top: 1px solid #bfd1fb3d; }
+.example-controls {
+  justify-content: space-between;
+  font-size: .88em;
+}
+.example-controls button { min-height: 44px; }
+.chart-examples { display: grid; }
+.chart-examples > div { grid-area: 1 / 1; align-self: center; min-width: 0; }
+.portfolio-balance { gap: .75em; font-variant-numeric: tabular-nums; }
+.portfolio-balance strong {
+  color: #fffaf0;
+  font-size: 1.6em;
+  line-height: 1.1;
+  font-weight: 550;
+  letter-spacing: -.04em;
+}
+.portfolio-balance span { color: #89e4c6; gap: .16em; font-weight: 540; }
+.portfolio-balance span:last-child { color: var(--muted); margin-left: auto; font-size: .87em; }
+.balance-chart {
+  position: relative;
+  cursor: crosshair;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y;
+  color: var(--gold);
+}
+.balance-chart .balance-plot { display: block; width: 100%; height: clamp(58px, 14cqw, 72px); overflow: visible; }
+.chart-months {
+  display: flex;
+  margin-top: .18em;
+  font-size: .76em;
+  color: var(--muted);
+  justify-content: space-between;
+}
+.chart-months [data-active=true] { color: var(--gold); font-weight: 600; }
+.portfolio-answer { font-size: .85em; margin-top: .38em; color: #fffaf0; }
+.allocation {
+  --ring-width: min(40%, 128px);
+  color: #fffaf0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5%;
+}
+.allocation-ring { width: var(--ring-width); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.allocation-key { flex: 1; }
+.allocation-key button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: .6em;
+  min-height: 44px;
+  padding-inline: .55em;
+  border-radius: .45em;
+}
+.allocation-key i, .allocation-tooltip i { width: .7em; height: .7em; border-radius: 50%; }
+.allocation-key strong { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 580; }
+.allocation-ring circle {
+  cursor: pointer;
+  transition: stroke-width .16s var(--ease), opacity .16s var(--ease);
+}
+.allocation[data-previewing=true] circle[data-active=false] { opacity: .55; }
+.allocation[data-previewing=true] circle[data-active=true] { stroke-width: 27; }
+.allocation-tooltip {
+  position: absolute;
+  left: calc(var(--ring-width) / 2);
+  top: 0;
+  transform: translate(-50%, -45%);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: .45em;
+  padding: .32em .72em;
+  font-size: .83em;
+  line-height: 1.2;
+  background: #041a41;
+  border: 1px solid #ffffff42;
+  border-radius: .55em;
+  box-shadow: 0 3px 9px #00133159;
+}
+.allocation-key button[data-active=true] { background: #ffffff1c; }
+.allocation[data-previewing=true] button[data-active=true] { background: #ffffff26; }
+.report-page {
+  --brand: #075c63;
+  --plot-edge: #fffbf2;
+  padding: .85em 1.1em;
+  font-size: clamp(.79rem, 3.22cqw, .93rem);
+  color: var(--ink);
+  background: linear-gradient(-135deg, transparent 1.08em, var(--plot-edge) 1.1em);
+  position: relative;
+  box-shadow: 0 10px 21px -13px #04153194;
+}
+.report-page[data-alternate=true] { --brand: #943925; --plot-edge: #fff5e6; }
+.report-page::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  border: .78em solid transparent;
+  border-bottom-color: #c6d6ed;
+  border-left-color: #c6d6ed;
+}
+.report-heading, .report-heading strong {
+  display: flex;
+  align-items: center;
+}
+.report-heading {
+  justify-content: space-between;
+  color: var(--brand);
+  letter-spacing: -.02em;
+  border-bottom: 1px solid;
+  padding: 0 .65em .55em 0;
+}
+.report-heading strong { font-size: 1.1em; font-weight: 640; gap: .36em; }
+.report-heading svg { width: 1.26em; }
+.report-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 1.25;
+  margin-block: .55em;
+}
+.report-body strong {
+  display: block;
+  color: var(--brand);
+  font-size: 1.4em;
+  letter-spacing: -.04em;
+  font-weight: 620;
+}
+.report-body svg { color: var(--brand); width: 50%; height: 3em; }
+.report-page p { font-size: .95em; line-height: 1.3; }
+.phone-preview {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 37% 1fr;
+  gap: 8%;
+  align-items: center;
+}
+.phone-screen {
+  position: relative;
+  margin: auto;
+  width: min(100%, 132px);
+  color: var(--ink);
+  min-height: 16.5em;
+  font-size: clamp(.65rem, 3.1cqw, .92rem);
+  padding: 2.25em .75em 1.2em;
+  background: #fffaf2;
+  color: var(--ink);
+  border-radius: 1.7em;
+  box-shadow: 0 0 0 4px #081932, 0 0 0 5px #e7dfce, 4px 8px 20px #04102666;
+}
+.phone-screen::before, .phone-screen::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 34%;
+  top: .64em;
+  transform: translateX(-50%);
+  height: .7em;
+  background: #081932;
+  border-radius: 1em;
+}
+.phone-screen::after { top: auto; bottom: .48em; height: .22em; }
+.phone-brand { color: var(--blue); font-weight: 640; margin-bottom: .83em; letter-spacing: -.04em; }
+.phone-screen > span, .phone-return { font-size: .73em; }
+.phone-screen > strong { display: block; font-size: 1.36em; letter-spacing: -.04em; font-weight: 600; }
+.phone-screen svg { color: var(--blue); --plot-edge: var(--paper); width: 100%; height: 4.2em; margin: .94em 0; }
+.phone-return { display: flex; justify-content: space-between; color: #156145; font-weight: 590; }
+.phone-return span { color: var(--body); font-weight: 480; }
+.phone-share { font-size: .8em; margin-top: .62em; }
+.phone-share b { float: right; }
+.phone-share i { display: block; height: .4em; margin-top: .24em; }
+.phone-preview button { min-height: 44px; margin-top: .5em; font-size: .93em; }
+@container preview (max-width: 374px) {
+  .work-tabs button { font-size: .79rem; gap: .27em; }
+  .work-header h3 { font-size: 1rem; }
+  .work-panels { padding-block: 3.8% 4.4%; }
+  .work-panels [role="tabpanel"] { gap: .7em; }
+  .report-heading { font-size: .93em; }
+  .report-results dt { font-size: .9em; }
+}
+@container preview (max-width: 345px) {
+  .work-tabs button svg { display: none; }
+  .work-header { font-size: .73rem; }
+  .phone-preview button { font-size: .85em; }
+  .allocation { gap: 2%; }
+  .allocation-key button { gap: .38em; }
+}
+@container preview (max-width: 310px) {
+  .report-heading { font-size: .87em; }
+  .report-download { gap: .8em; }
+  .allocation-key button { padding-inline: .2em; font-size: .91em; }
+}
+@container deepvest (max-width: 1160px) {
+  .impact .wrap { column-gap: 4%; margin-left: 29%; width: 68%; }
+  .impact .feature-heading h2 { font-size: 3.42vw; }
+  .impact .byline { font-size: .86rem; }
+}
+@container deepvest (max-width: 960px) {
+  .impact .feature-heading h2 { font-size: clamp(2.22rem, 5.8vw, 3.3rem); }
+  .impact .wrap {
+    width: calc(100% - 2 * var(--margin));
+    margin-inline: auto;
+    padding-block: 0 calc(var(--water-height) + 50px);
+    grid-template-areas: "intro intro" "outcomes work" "links work";
+    grid-template-columns: 1fr 56%;
+    gap: 16px 5%;
+  }
+  .impact-intro {
+    margin-left: calc(35vw - var(--margin));
+    min-height: 40vw;
+    padding-top: 4vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .deepvest-outcomes { grid-template-columns: 1fr; align-self: end; gap: 28px; }
+  .deepvest-outcomes > div + div { border: 0; padding: 0; }
+  .deepvest-outcomes dd { font-size: 2.8rem; }
+  .deepvest-work { margin-bottom: 0; }
+  .beacon { height: auto; width: 100%; aspect-ratio: 1922 / 588; }
+  .beacon::after {
+    height: calc(100% * 230 / 588);
+    mask-image: url(#headland-ripples);
+  }
+  /* The tabs sit beneath the tower here. Cast light over the rocks and
+     fan it out toward the text to the right of the flame. */
+  .impact[data-light=night] .beam { z-index: 1; }
+  .beam::after {
+    --axis: 60%;
+    --radius: 60%;
+    height: auto;
+    aspect-ratio: .6;
+  }
+  .channel::before { display: none; }
+  .harbor-islands { --island-height: 5vw; left: 0; width: 84%; }
+  .harbor-gulls { left: 18%; bottom: 115%; }
+  .harbor-fleet { left: 46%; transform: translateX(calc(var(--visited) * 11vw)); }
+  .harbor-village { width: 202px; height: 43px; }
+}
+@container deepvest (max-width: 700px) {
+  .impact .wrap {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "intro" "work" "outcomes" "links";
+    gap: 16px;
+    padding-bottom: calc(var(--water-height) + 40px);
+  }
+  .impact-intro { margin: 0; padding-top: 0; min-height: 0; }
+  .impact .feature-heading { margin-left: calc(38vw - var(--margin)); padding-top: 6vw; min-height: 41vw; }
+  .impact .feature-heading h2 { font-size: min(8vw, 3rem); }
+  .impact .byline { margin-bottom: .54em; }
+  .impact .byline span { display: block; }
+  .impact .byline span::before { content: none; }
+  .deepvest-work { width: min(100%, 466px); justify-self: center; }
+  .deepvest-outcomes { grid-template-columns: 1fr 1fr; gap: 6%; padding: 0; border: 0; }
+  .impact .deepvest-outcomes dd { font-size: clamp(1.8rem, 9vw, 2.8rem); }
+  .impact .deepvest-outcomes dt { font-size: clamp(.79rem, 3.5vw, .92rem); }
+  .deepvest-links { margin-top: -.5em; }
+  .harbor-fleet { width: min(19vw, 80px); left: 51%; transform: translateX(calc(var(--visited) * 8vw)); }
+  .harbor-gulls { left: 20%; bottom: 120%; }
+  .harbor-village { width: min(56%, 246px); height: 11vw; }
+  .channel::after { background-size: 100% 100%, 200% 374%; }
+}
+@container deepvest (max-width: 560px) {
+  .beacon { width: 115%; }
+  .impact .feature-heading { margin-left: calc(42vw - var(--margin)); }
+}

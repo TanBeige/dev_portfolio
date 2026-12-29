@@ -1,0 +1,18 @@
+[package]
+name = "notes_audio"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ebur128 = "0.1.11"
+nnnoiseless = { version = "0.5.2", default-features = false }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

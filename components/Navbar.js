@@ -1,104 +1,126 @@
-import { useState } from "react";
-import { DocumentDownloadIcon, MailIcon, MenuIcon, XIcon } from "@heroicons/react/solid";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { FiArrowUpRight, FiPause, FiPlay, FiX } from "react-icons/fi";
+import { useShortlist } from "./Shortlist";
+import UnitMark from "./UnitMark";
+import { Sun } from "./Ornaments";
+import Skydive, { NextScene, scenes } from "./Skydive";
 
-const navLinks = [
-  { name: "Overview", href: "#top" },
-  { name: "Impact", href: "#impact" },
-  { name: "Experience", href: "#work-experience" },
-  { name: "Projects", href: "#personal-projects" },
-  { name: "Contact", href: "#contact" },
-];
+const sections = scenes.slice(1);
 
-const resumeHref = "/assets/Tan_Arin_Frontend_Engineer_2025.pdf";
-const emailHref = "mailto:tanarindev@gmail.com";
-
-export default function Navbar() {
+export default function Navbar({ light, paused, toggleMotion, onContact, guide }) {
+  const { saved } = useShortlist();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [prompt, setPrompt] = useState(null);
+  const step = guide[prompt];
+  const reviewing = step?.entry && saved.includes(step.entry.name);
+  const menu = useRef(null);
+  const toggle = useRef(null);
+  const close = () => setOpen(false);
 
-  const handleToggle = () => setOpen((prev) => !prev);
-  const closeMenu = () => setOpen(false);
+  useEffect(() => {
+    const title = document.getElementById("name");
+    const panels = sections.map(({ id }) => document.getElementById(id));
+    let observer;
+
+    // Switch the suggestion as the new section reaches the reading area.
+    function observeSections() {
+      observer?.disconnect();
+      const visible = new Set();
+      // Begin fading in the masthead as the name leaves its resting position,
+      // before a quick scroll can carry it under the links.
+      const topInset = title.parentElement.offsetTop - 8;
+      const bottomInset = Math.round(window.innerHeight * .55);
+      observer = new IntersectionObserver(entries => {
+        for (const { target, isIntersecting, boundingClientRect } of entries) {
+          if (target === title) {
+            setScrolled(boundingClientRect.top < topInset);
+          } else if (isIntersecting) {
+            visible.add(target.id);
+          } else {
+            visible.delete(target.id);
+          }
+        }
+        const current = sections.findLast(({ id }) => visible.has(id));
+        setPrompt(current?.id);
+      }, { rootMargin: `-${topInset}px 0px -${bottomInset}px`, threshold: [0, 1] });
+      observer.observe(title);
+      panels.forEach(panel => observer.observe(panel));
+    }
+
+    observeSections();
+    window.addEventListener("resize", observeSections);
+    return () => {
+      window.removeEventListener("resize", observeSections);
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event) => {
+      if (!menu.current.contains(event.target)) close();
+    };
+    const escape = (event) => {
+      if (event.key === "Escape") {
+        close();
+        toggle.current.focus();
+      }
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 backdrop-blur border-b border-white/5 bg-[#0A0A0B]/90">
-      <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-        <a
-          href="#top"
-          className="text-sm font-semibold tracking-wide uppercase text-gray-200 hover:text-white"
-        >
-          Tan Arin
-        </a>
-        <nav className="hidden md:flex items-center space-x-6 text-sm text-gray-300">
-          {navLinks.map((link) => (
-            <a
-              key={link.name}
-              href={link.href}
-              className="hover:text-white focus-visible:text-white"
-            >
-              {link.name}
-            </a>
-          ))}
-        </nav>
-        <div className="hidden md:flex items-center space-x-3">
-          <a
-            href={emailHref}
-            className="inline-flex items-center rounded-md border border-gray-700/70 bg-white/5 px-3 py-1.5 text-sm font-medium text-gray-200 hover:border-blue-500/70 hover:text-white"
-          >
-            <MailIcon className="mr-1.5 h-4 w-4" />
-            Get in touch
-          </a>
-          <a
-            href={resumeHref}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-500"
-          >
-            <DocumentDownloadIcon className="mr-1.5 h-4 w-4" />
-            Resume
-          </a>
-        </div>
-        <button
-          type="button"
-          className="md:hidden inline-flex items-center justify-center rounded-md border border-gray-700/70 bg-white/5 p-2 text-gray-200 hover:border-blue-500/70 hover:text-white"
-          onClick={handleToggle}
-          aria-label="Toggle navigation"
-        >
-          {open ? <XIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
-        </button>
+    <header className={`masthead${scrolled ? " is-solid" : ""}`} data-light={light}>
+      <div className="nav-start">
+        <a href="#top" className="emblem" aria-label="Tan Arin" onClick={close}><Sun /></a>
+        {(!scrolled || !prompt) && <Link href="/play" className="nav-game" title="Command a Greek phalanx, a Roman legion, or Hannibal’s formation" prefetch={false} aria-label="Play Hold the Line"><UnitMark /> <span>Hold the Line</span></Link>}
+        {scrolled && prompt && <NextScene cue={prompt} />}
       </div>
-      {open && (
-        <div className="md:hidden border-t border-white/5 bg-[#0A0A0B]">
-          <nav className="px-6 py-4 space-y-4 text-sm text-gray-300">
-            {navLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                className="block hover:text-white"
-                onClick={closeMenu}
-              >
-                {link.name}
-              </a>
+      {scrolled && prompt && (
+        <Skydive key={prompt} cue={prompt} review={reviewing} alternatives={prompt === "contact" && saved.length
+          ? [{ instruction: "Collect my saved highlights.", target: ".copy-highlights" }] : []}
+          {...guide[prompt]} />
+      )}
+      <div className="nav-actions">
+        <Link href="/resume" className="resume-link" prefetch={false}>
+          Resume <FiArrowUpRight aria-hidden="true" />
+        </Link>
+        <div className="nav-menu" ref={menu}>
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-controls="portfolio-navigation"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            ref={toggle}
+          >
+            {open ? <>Close <FiX /></> : <>Menu <span className="menu-lines" /></>}
+          </button>
+          <nav id="portfolio-navigation" hidden={!open} aria-label="Portfolio">
+            {sections.map(({ id, name }) => (
+              <a key={id} href={`#${id}`} onClick={close}>{name}</a>
             ))}
-            <a
-              href={emailHref}
-              className="flex items-center space-x-2 rounded-md border border-gray-700/70 bg-white/5 px-3 py-2 text-gray-200 hover:border-blue-500/70 hover:text-white"
-              onClick={closeMenu}
-            >
-              <MailIcon className="h-4 w-4" />
-              <span>Get in touch</span>
-            </a>
-            <a
-              href={resumeHref}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center space-x-2 rounded-md bg-blue-600 px-3 py-2 text-white hover:bg-blue-500"
-              onClick={closeMenu}
-            >
-              <DocumentDownloadIcon className="h-4 w-4" />
-              <span>Resume</span>
-            </a>
+            <Link href="/play" prefetch={false} onClick={close}>Play Hold the Line <UnitMark /></Link>
+            <button type="button" aria-haspopup="dialog" onClick={() => {
+              close();
+              toggle.current.focus();
+              onContact();
+            }}>Get in touch <FiArrowUpRight /></button>
+            <button className="motion-toggle" type="button" onClick={toggleMotion}>
+              {paused ? <><FiPlay /> Resume motion</> : <><FiPause /> Pause motion</>}
+            </button>
           </nav>
         </div>
-      )}
+      </div>
     </header>
   );
 }

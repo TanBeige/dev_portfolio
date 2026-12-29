@@ -1,145 +1,141 @@
-import { motion } from "framer-motion";
 import Image from "next/image";
-import { DocumentDownloadIcon, MailIcon } from "@heroicons/react/solid";
-import { FaGithubSquare, FaLinkedin } from "react-icons/fa";
+import { useEffect, useRef, useState } from "react";
+import { FiArrowUpRight, FiDownload } from "react-icons/fi";
+import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { resumePdf } from "../lib/resume";
+import Seascape, { Water } from "./Seascape";
+import StarChart from "./StarChart";
+import Skydive from "./Skydive";
+import { More } from "./Ornaments";
 
-const summaryPoints = [
-  "Cut DeepVest's load times by 70% while doubling conversions for its investment AI platform.",
-  "Led handle.me's frontend at Kora Labs, supporting 200K+ NFT owners with secure serverless integrations.",
-  "Bootstrapped NotesBot into a revenue-generating SaaS serving 200+ communities with AI meeting summaries.",
-];
+function coastCue({ light, paused, wind, braced, fleet, moonlit }) {
+  const work = { instruction: "Find DeepVest’s client report.", highlight: ".hero-content [href='#deepvest']" };
+  const notes = { instruction: "Summarize a call with NotesBot.", highlight: ".hero-content [href='#notesbot']" };
+  if (light === "night") {
+    const alternatives = [work, { instruction: "Bring back daylight.", highlight: ".landscape .solar" }];
+    if (fleet && !moonlit) alternatives.unshift({ instruction: "Sail into the moonlight.", highlight: ".fleet, .landscape .solar" });
+    return {
+      completed: braced && fleet,
+      instruction: braced ? "Launch the fleet under the moon." : fleet ? "Have the rider rally the troops." : "Mobilize the shields and fleet.",
+      highlight: braced ? ".landscape .sea-target" : fleet ? ".rider" : ".rider, .landscape .sea-target",
+      alternatives,
+    };
+  }
+  const waves = !paused && wind === "breeze";
+  const rider = { instruction: "Have the rider rally the troops.", highlight: ".rider" };
+  if (braced) return {
+    instruction: "Rally the fleet by nightfall.",
+    highlight: ".landscape .solar",
+    alternatives: [work, rider, notes],
+  };
+  return {
+    instruction: "Build me a Greek phalanx.",
+    href: "/play?formation=phalanx",
+    alternatives: [
+      rider,
+      { instruction: "Build me a Roman legion.", href: "/play?formation=legion" },
+      { instruction: "Use Hannibal’s formation.", href: "/play?formation=hannibal" },
+      {
+        instruction: waves ? "Raise the wind and sail at night." : "Launch the fleet at night.",
+        highlight: waves ? ".landscape .solar, .sea-target" : ".landscape .solar",
+      },
+      work,
+      notes,
+    ],
+  };
+}
 
-const quickFacts = [
-  {
-    label: "Current",
-    value: "Head of Frontend · DeepVest (Benjamin AI)",
-    href: "https://deepvest.ai",
-  },
-  {
-    label: "Focus",
-    value: "Scalable systems, intuitive data-heavy dashboards, growth experimentation",
-  },
-  {
-    label: "Looking for",
-    value: "Staff+ Frontend or Founding Engineer roles at product-led teams",
-  },
-];
+export default function Hero({ scene, onSceneChange }) {
+  const hero = useRef(null);
+  const [armyReady, setArmyReady] = useState(null);
+  const [opening, setOpening] = useState("waiting");
 
-const socialLinks = [
-  {
-    name: "GitHub",
-    href: "https://github.com/tanBeige",
-    icon: <FaGithubSquare className="h-9 w-9" />,
-  },
-  {
-    name: "LinkedIn",
-    href: "https://www.linkedin.com/in/tanarin12",
-    icon: <FaLinkedin className="h-9 w-9" />,
-  },
-];
+  // The original print already contains a sun and an army. Keep it behind
+  // the dawn sky until the moving foreground has painted its first frame.
+  useEffect(() => {
+    if (opening === null) return;
+    if (scene.paused || armyReady === false ||
+        !window.matchMedia("(prefers-reduced-motion: no-preference) and (scripting: enabled)").matches ||
+        (window.location.hash && window.location.hash !== "#top") || window.scrollY > 0) {
+      setOpening(null);
+      return;
+    }
+    if (opening !== "waiting") return;
+    let cancelled = false;
+    let frame;
+    const skip = () => { if (!cancelled) setOpening(null); };
+    const timeout = setTimeout(skip, 1500);
+    if (armyReady) {
+      const print = hero.current.querySelector("picture img");
+      Promise.all([print.decode(), document.fonts.ready]).then(() => {
+        if (cancelled) return;
+        frame = requestAnimationFrame(now => setOpening(window.scrollY ? null : now));
+      }, skip);
+    }
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+      cancelAnimationFrame(frame);
+    };
+  }, [armyReady, opening, scene.paused]);
 
-export default function Hero({ delay = 0 }) {
   return (
-    <motion.section
-      id="top"
-      className="max-w-6xl mx-auto px-6 pt-10 pb-16"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay }}
-    >
-      <div className="grid gap-10 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-        <div className="relative h-80 md:h-[480px] overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-gray-900 to-gray-800">
-          <Image
-            src="/assets/images/tanpic.JPG"
-            alt="Tan Arin"
-            fill
-            priority
-            sizes="(max-width: 768px) 100vw, 320px"
-            className="object-cover object-top md:object-center"
-          />
+    <section id="top" className="hero" aria-labelledby="name" ref={hero}
+      data-opening={typeof opening === "number" ? "playing" : opening}
+      onAnimationEnd={event => {
+        if (event.animationName === "daybreak") setOpening(null);
+      }}>
+      <StarChart active={scene.light === "night"} paused={scene.paused} />
+      <div className="hero-content">
+        <h1 id="name">Tan Arin</h1>
+        <p>Product engineer &amp; founder</p>
+        <p className="hero-work">
+          I built <a href="#deepvest">DeepVest</a>’s web interface and iOS app from scratch.
+          {" "}I also co-founded <a href="#notesbot">NotesBot</a>.
+        </p>
+        <Skydive cue="top" {...coastCue(scene)} />
+      </div>
+      <Seascape scene={scene} onSceneChange={onSceneChange} opening={opening} onArmyReady={setArmyReady} />
+    </section>
+  );
+}
+
+export function Profile({ scene, onContact, onDownload, onBackground }) {
+  return (
+    <section id="overview" aria-label="About Tan" className="paper-section">
+      <div className="grove" aria-hidden="true">
+        <picture>
+          <source media="(max-width: 760px)" srcSet="/assets/images/olive-inlet.webp" />
+          <Image src="/assets/images/olive-bay.webp" width={2172} height={724} unoptimized alt="" />
+        </picture>
+        <Water scene={scene} location="grove" />
+      </div>
+      <div className="wrap profile">
+        <div className="portrait">
+          <Image src="/assets/images/tanpic.JPG" alt="Tan Arin" width={2185} height={2435}
+            sizes="(max-width: 760px) 56vw, 420px" />
         </div>
-        <div className="flex flex-col justify-between">
-          <div>
-            <span className="inline-block rounded-full bg-blue-500/10 px-4 py-1 text-xs font-semibold uppercase tracking-wide text-blue-300">
-              Frontend Engineering Leader
-            </span>
-            <h1 className="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">
-              I build conversion-driven product experiences for AI, fintech, and Web3 teams.
-            </h1>
-            <p className="mt-4 text-base text-gray-300 leading-relaxed">
-              I partner with founders and product orgs to ship UI architecture, design systems, and growth experiments that stand up to scale. My products have supported hundreds of thousands of users and more in transactions across marketplaces, SaaS platforms, and DeFi protocols.
-            </p>
-            <ul className="mt-6 space-y-3 text-sm text-gray-300">
-              {summaryPoints.map((point) => (
-                <li key={point} className="flex items-center">
-                  <span className="mr-2 mt-0.5 h-2 w-2 flex-shrink-0 rounded-full bg-blue-500" />
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-6 grid gap-4 sm:grid-cols-3">
-              {quickFacts.map((fact) => (
-                <div
-                  key={fact.label}
-                  className="rounded-lg border border-white/5 bg-white/5 p-3"
-                >
-                  <p className="text-[11px] uppercase tracking-wide text-gray-400">
-                    {fact.label}
-                  </p>
-                  {fact.href ? (
-                    <a
-                      href={fact.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-1 font-semibold text-gray-100 hover:text-white"
-                    >
-                      {fact.value}
-                    </a>
-                  ) : (
-                    <p className="mt-1 font-semibold text-gray-100">
-                      {fact.value}
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap gap-3">
-              <a
-                href="mailto:tanarindev@gmail.com"
-                className="inline-flex items-center rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
-              >
-                <MailIcon className="mr-2 h-4 w-4" />
-                Schedule an intro call
-              </a>
-              <a
-                href="/assets/Tan_Arin_Frontend_Engineer_2025.pdf"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center rounded-md border border-white/10 px-4 py-2 text-sm font-semibold text-gray-100 hover:border-blue-500/60 hover:text-white"
-              >
-                <DocumentDownloadIcon className="mr-2 h-4 w-4" />
-                Download resume
-              </a>
-            </div>
-            <div className="flex gap-4 text-gray-400">
-              {socialLinks.map((link) => (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Open ${link.name}`}
-                  className="transition-colors hover:text-white"
-                >
-                  {link.icon}
-                </a>
-              ))}
+        <div className="bio">
+          <h2 className="lead">I like starting from zero. I care even more about what people keep using.</h2>
+          <p>I design interfaces, build the systems behind them, and run a business. Before I sketch a screen, I want to know how someone handles the job today and where they get stuck.</p>
+          <p>I build reusable harnesses for AI coding agents so I can try different designs quickly and check the results. As models improve, I want to be able to swap them out without making people relearn the product.</p>
+          <More label="Background" onToggle={event => onBackground(event.currentTarget.open)}>
+            <p>I studied computer science at Florida State University and earned my B.S. in August 2020. I’m interested in Staff+ and founding engineering roles on product teams.</p>
+          </More>
+          <div className="profile-links">
+            <button type="button" className="action" aria-haspopup="dialog" onClick={onContact}>
+              Request an intro call <FiArrowUpRight />
+            </button>
+            <a className="text-link" href={resumePdf} download onClick={onDownload}>
+              Download resume <FiDownload />
+            </a>
+            <div className="socials">
+              <a href="https://github.com/tanBeige" target="_blank" rel="noreferrer" aria-label="Open GitHub"><FaGithub /></a>
+              <a href="https://www.linkedin.com/in/tanarin12" target="_blank" rel="noreferrer" aria-label="Open LinkedIn"><FaLinkedin /></a>
             </div>
           </div>
         </div>
       </div>
-    </motion.section>
+    </section>
   );
 }

@@ -2,7 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   webpack(config, { isServer, webpack }) {
-    // The unminified PDF.js bundle shadows Next 14's development Webpack runtime.
+    // Use the prebuilt PDF.js module in the client bundle.
     config.resolve.alias["pdfjs-dist$"] = require.resolve("pdfjs-dist/build/pdf.min.mjs");
     // Only the microphone demo uses ONNX. Ship the smaller CPU runtime in its worker.
     if (isServer) {
@@ -10,8 +10,7 @@ const nextConfig = {
     } else {
       config.resolve.alias["onnxruntime-web$"] = "onnxruntime-web/wasm";
       config.resolve.alias["ort-assets"] = require("path").dirname(require.resolve("onnxruntime-web"));
-      // Next 14's minifier parses emitted .mjs assets as classic scripts.
-      // Keep the already minified ONNX modules intact, including import.meta.
+      // Keep the ONNX runtime modules outside the classic script minifier.
       config.plugins.push(compiler => {
         compiler.hooks.compilation.tap("OnnxAssets", compilation => {
           compilation.hooks.processAssets.tap("OnnxAssets", assets => {

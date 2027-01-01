@@ -208,8 +208,7 @@ export default function Seascape({ scene, dusk = false, onSceneChange, signal = 
         ) : (
           <picture>
             <source media="(max-aspect-ratio: 1/1)" srcSet="/assets/images/aegean-mobile.webp" />
-            {/* Let picture choose the artwork before fetching. Next 14 priority preloads the desktop asset on phones too. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {/* Let picture choose the artwork before fetching. Avoid preloading the desktop asset on phones. */}
             <img ref={art} src="/assets/images/aegean.webp" fetchpriority="high" width="2172" height="724" alt="" />
           </picture>
         )}

@@ -11,7 +11,6 @@ export default function ResumeDocument({ width, onSize, onError }) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    // A worker entry lets Next 14 bundle the ES module and serve it locally.
     // Each viewer owns its worker, including cleanup on client-side navigation.
     let port;
     try {

@@ -1,7 +1,6 @@
-import React from "react";
-import { ArrowRightIcon, BadgeCheckIcon, ChipIcon, DocumentDownloadIcon, DownloadIcon } from "@heroicons/react/solid";
-import { AiFillTwitterSquare, AiFillLinkedin } from "react-icons/ai"
-import { FaGithubSquare, FaLinkedin, FaMedium } from "react-icons/fa"
+import Image from "next/image";
+import { HiDocumentDownload } from "react-icons/hi";
+import { FaGithubSquare, FaLinkedin } from "react-icons/fa";
 
 export default function About() {
 
@@ -48,7 +47,7 @@ export default function About() {
               href="https://docs.google.com/document/d/1HWcjZIydSkA_VqC8WiAN_gz5Lc3iGFW5/edit?usp=sharing&ouid=111873578985316598156&rtpof=true&sd=true"
               className=" ml-4 items-center inline-flex text-white bg-green-500 border-0 py-2 px-6 focus:outline-none hover:bg-green-600 rounded text-lg">
               Resume
-              <DocumentDownloadIcon className="w-4 h-4 ml-1" />
+              <HiDocumentDownload className="w-4 h-4 ml-1" />
 
             </a>
           </div>
@@ -60,10 +59,10 @@ export default function About() {
           </div>
         </div>
         <div className="lg:max-w-lg lg:w-full md:w-1/2 w-5/6">
-          <img
+          <Image width={2829} height={1600}
             className="object-cover object-center rounded"
             alt="hero"
-            src="assets/images/header.png"
+            src="/assets/images/header.png"
           />
         </div>
       </div>

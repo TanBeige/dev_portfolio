@@ -1,8 +1,7 @@
-import { CodeIcon } from "@heroicons/react/solid";
-import React from "react";
-// import { projects } from "../data";
+import Image from "next/image";
 import { motion } from "framer-motion";
-import moment from "moment";
+
+const monthYear = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
 const projects = [
   {
@@ -93,7 +92,7 @@ export default function Projects({delay}) {
         </motion.div>
         <div className="flex flex-col space-y-4">
           {projects
-            .sort((a, b) => new Date(b.startDate) - new Date(a.startDate))
+            .toSorted((a, b) => b.startDate - a.startDate)
             .map((proj, index) => {
               return (
                 <motion.div
@@ -106,8 +105,8 @@ export default function Projects({delay}) {
                   <a href={proj.link} target="_blank" rel="noreferrer" >
                     <div className="flex flex-row space-x-2">
                       <div className="w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden">
-                        <img
-                          src={proj.image}
+                        <Image width={80} height={80} alt=""
+                          src={"/" + proj.image}
                           className="object-cover h-full w-full"
                         />
                       </div>
@@ -124,12 +123,12 @@ export default function Projects({delay}) {
                           {/* DATES */}
                           <div className="flex flex-row space-x-1 text-xs text-gray-400">
                             <p className="">
-                              {moment(proj.startDate).format("MMM YYYY")}
+                              {monthYear.format(proj.startDate)}
                             </p>
                             <p> - </p>
                             <p className="">
                               {proj.endDate
-                                ? moment(proj.endDate).format("MMM YYYY")
+                                ? monthYear.format(proj.endDate)
                                 : "Present"}
                             </p>
                           </div>

@@ -104,7 +104,7 @@ export default function Projects({delay}) {
                 >
                   <a href={proj.link} target="_blank" rel="noreferrer" >
                     <div className="flex flex-row space-x-2">
-                      <div className="w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden">
+                      <div className="w-20 h-20 shrink-0 rounded-lg overflow-hidden">
                         <Image width={80} height={80} alt=""
                           src={"/" + proj.image}
                           className="object-cover h-full w-full"

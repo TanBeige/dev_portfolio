@@ -33,29 +33,29 @@ export default function About() {
           <div className="flex justify-center mb-8">
             {/* <a
               href="#contact"
-              className="inline-flex text-white bg-green-500 border-0 py-2 px-6 focus:outline-none hover:bg-green-600 rounded text-lg">
+              className="inline-flex text-white bg-green-500 border-0 py-2 px-6 focus:outline-hidden hover:bg-green-600 rounded text-lg">
               Work With Me
             </a> */}
             <a
               href="#projects"
-              className="inline-flex text-gray-400 bg-gray-800 border-0 py-2 px-6 focus:outline-none hover:bg-gray-700 hover:text-white rounded text-lg">
+              className="inline-flex text-gray-400 bg-gray-800 border-0 py-2 px-6 focus:outline-hidden hover:bg-gray-700 hover:text-white rounded text-lg">
               See My Past Work
             </a>
             <a
             target="_blank"
             rel="noreferrer" 
               href="https://docs.google.com/document/d/1HWcjZIydSkA_VqC8WiAN_gz5Lc3iGFW5/edit?usp=sharing&ouid=111873578985316598156&rtpof=true&sd=true"
-              className=" ml-4 items-center inline-flex text-white bg-green-500 border-0 py-2 px-6 focus:outline-none hover:bg-green-600 rounded text-lg">
+              className=" ml-4 items-center inline-flex text-white bg-green-500 border-0 py-2 px-6 focus:outline-hidden hover:bg-green-600 rounded text-lg">
               Resume
               <HiDocumentDownload className="w-4 h-4 ml-1" />
 
             </a>
           </div>
           <div className="flex justify-center">
-            <FaGithubSquare onClick={() => gotoMedia("github")} className="text-purple-400 w-12 h-12 flex-shrink-0 mr-4 hover:scale-110 hover:cursor-pointer transition-all hover:opacity-50" />
-            {/* <AiFillTwitterSquare className="text-blue-400 w-12 h-12 flex-shrink-0 mr-4" /> */}
-            <FaLinkedin onClick={() => gotoMedia("linkedin")} className="text-blue-500 w-12 h-12 flex-shrink-0 mr-4 hover:scale-110 hover:cursor-pointer transition-all hover:opacity-50" />
-            {/* <FaMedium onClick={() => gotoMedia("medium")} className="text-grey-500 w-12 h-12 flex-shrink-0 mr-4 hover:scale-110 hover:cursor-pointer transition-all hover:opacity-50" /> */}
+            <FaGithubSquare onClick={() => gotoMedia("github")} className="text-purple-400 w-12 h-12 shrink-0 mr-4 hover:scale-110 hover:cursor-pointer transition-all hover:opacity-50" />
+            {/* <AiFillTwitterSquare className="text-blue-400 w-12 h-12 shrink-0 mr-4" /> */}
+            <FaLinkedin onClick={() => gotoMedia("linkedin")} className="text-blue-500 w-12 h-12 shrink-0 mr-4 hover:scale-110 hover:cursor-pointer transition-all hover:opacity-50" />
+            {/* <FaMedium onClick={() => gotoMedia("medium")} className="text-grey-500 w-12 h-12 shrink-0 mr-4 hover:scale-110 hover:cursor-pointer transition-all hover:opacity-50" /> */}
           </div>
         </div>
         <div className="lg:max-w-lg lg:w-full md:w-1/2 w-5/6">

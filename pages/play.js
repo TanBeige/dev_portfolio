@@ -39,6 +39,7 @@ import { createMatch, decode, encode } from "../lib/field/replay.mjs";
 import { plans, resolvePlan } from "../lib/field/plans.mjs";
 import { strength } from "../lib/field/simulation.mjs";
 
+const openingOrder = "Send cavalry behind enemy troops to flank.";
 const suggestions = {
   deploy: ["Build me a Greek phalanx.", "Form a Roman legion.", "Use Hannibal’s formation."],
   ready: ["Start the battle.", "Start with a pincer.", "Follow unit 7."],
@@ -912,6 +913,22 @@ function Battle({ query }) {
             <FiHelpCircle />
           </button>
         </div>
+        {!s.started && !s.replay && !s.editing && !s.placing && (
+          <div className="order-sample opening-order">
+            <span>
+              <Waveform /> Say this to Skydive
+            </span>
+            <button
+              type="button"
+              title="Start battle with a cavalry flank"
+              disabled={!s.display}
+              onClick={() => send(parseOrder(openingOrder, game.selected, game.match.sim))}
+            >
+              <q>{openingOrder}</q>
+              <FiPlay aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </header>
       {help && <Help game={game} close={() => setHelp(false)} blue={s.started ? null : s.blue} />}
       <Battlefield

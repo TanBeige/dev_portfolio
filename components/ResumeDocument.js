@@ -50,6 +50,7 @@ export default function ResumeDocument({ width, onSize, onError }) {
 
   return (
     <Document
+      suspense={false}
       file={resumePdf}
       options={options}
       className="resume-document"

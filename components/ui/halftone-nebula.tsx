@@ -465,7 +465,7 @@ type PointerFrame = (x: number, y: number, strength: number, dt: number, lens: N
 
 // Track through foreground text and outside the sky. The influence fades with
 // distance, so crossing a DOM boundary never grabs or releases the stars.
-function useSkyPointer(root: React.RefObject<HTMLElement>, enabled: boolean, lens: NebulaParams, onFrame?: PointerFrame) {
+function useSkyPointer(root: React.RefObject<HTMLElement | null>, enabled: boolean, lens: NebulaParams, onFrame?: PointerFrame) {
   const pointer = React.useRef({ x: 0, y: 0, strength: 0, updated: -Infinity })
   React.useEffect(() => {
     const sky = root.current
@@ -567,7 +567,7 @@ export default function HalftoneNebula({
   const [failed, setFailed] = React.useState(false)
   const [generation, setGeneration] = React.useState(0)
   const options = React.useRef({ p, paused })
-  const refresh = React.useRef<() => void>()
+  const refresh = React.useRef<(() => void) | undefined>(undefined)
   React.useEffect(() => {
     options.current = { p, paused }
     refresh.current?.()

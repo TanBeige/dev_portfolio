@@ -293,12 +293,7 @@ function Roster({ game, state: s }) {
           disabled={s.editing}
           aria-pressed={s.multi}
           title="Select several units (Shift)"
-          onClick={() => {
-            game.multi = !game.multi;
-            game.placing = false;
-            game.notify(game.multi ? "Choose units to command together." : "");
-            game.report();
-          }}
+          onClick={game.toggleMulti}
         >
           Multi
         </button>
@@ -455,13 +450,28 @@ function QuickOrders({ game, openHelp }) {
   );
 }
 
-function OrderGuide({ game, state: s, openHelp }) {
-  const phase = s.editing ? "edit" : s.blue === "line" ? "deploy" : "ready";
+function OrderSample({ phase }) {
   const [index, setIndex] = useState(0);
   const options = suggestions[phase];
-  useEffect(() => {
-    setIndex(0);
-  }, [phase]);
+  return (
+    <div className="order-sample">
+      <Waveform />
+      <span>Ask Skydive</span>
+      <q>{options[index % options.length]}</q>
+      <button
+        type="button"
+        title="Another example"
+        aria-label="Another Skydive example"
+        onClick={() => setIndex((i) => i + 1)}
+      >
+        <FiShuffle />
+      </button>
+    </div>
+  );
+}
+
+function OrderGuide({ game, state: s, openHelp }) {
+  const phase = s.editing ? "edit" : s.blue === "line" ? "deploy" : "ready";
   if (s.placing)
     return (
       <div className="line-directions" role="group" aria-label="Move selected units">
@@ -480,19 +490,7 @@ function OrderGuide({ game, state: s, openHelp }) {
         <FiArrowRight />
         <span>{s.editing ? "Place or swap" : "Start battle"}</span>
       </div>
-      <div className="order-sample">
-        <Waveform />
-        <span>Ask Skydive</span>
-        <q>{options[index % options.length]}</q>
-        <button
-          type="button"
-          title="Another example"
-          aria-label="Another Skydive example"
-          onClick={() => setIndex((i) => i + 1)}
-        >
-          <FiShuffle />
-        </button>
-      </div>
+      <OrderSample key={phase} phase={phase} />
       <button className="order-help" aria-label="Show controls" onClick={openHelp}>
         <FiHelpCircle />
         Controls
@@ -606,7 +604,9 @@ function Help({ close, blue, game }) {
 function Battle({ query }) {
   const [game] = useState(() => initialGame(query));
   const [state, setState] = useState(() => copyState(game));
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(
+    query.battle && !game.match.replay ? "Replay unavailable. Set up a new battle." : "",
+  );
   const [help, setHelp] = useState(false);
   const timer = useRef(0);
   const previous = useRef(state);
@@ -618,10 +618,13 @@ function Battle({ query }) {
       setState(next);
     }
   }
+  function expireNotice() {
+    timer.current = setTimeout(() => setMessage(""), 2450);
+  }
   function notify(text) {
     clearTimeout(timer.current);
     setMessage(text);
-    if (text) timer.current = setTimeout(() => setMessage(""), 2450);
+    if (text) expireNotice();
   }
   function reset(red = game.match.sim.red, blue = "line", log = null) {
     const layout = blue === "custom" ? game.match.sim.layout : null;
@@ -836,11 +839,17 @@ function Battle({ query }) {
       move,
       plan,
       toggle,
+      toggleMulti() {
+        game.multi = !game.multi;
+        game.placing = false;
+        notify(game.multi ? "Choose units to command together." : "");
+        report();
+      },
       report,
       notify,
       guide: () => setHelp((open) => !open),
     });
-    if (query.battle && !game.match.replay) notify("Replay unavailable. Set up a new battle.");
+    if (message) expireNotice();
     const key = (e) => {
       if (e.key === "Escape") {
         setHelp(false);
@@ -1045,6 +1054,8 @@ export default function Play() {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   useEffect(() => {
+    // Keep the server and first client render identical until Next hydrates the query.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (router.isReady) setReady(true);
   }, [router.isReady]);
   const title = "Hold the Line — Tan Arin";

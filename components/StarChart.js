@@ -1,5 +1,5 @@
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 const HalftoneNebula = dynamic(() => import("@/components/ui/halftone-nebula"), { ssr: false });
 
@@ -100,9 +100,7 @@ export default function StarChart({ active, paused }) {
   }, []);
   // Keep the last frame in place as the sky fades back to day.
   const [nightVisible, setNightVisible] = useState(active);
-  useEffect(() => {
-    if (paused) setNightVisible(active);
-  }, [active, paused]);
+  if (paused && nightVisible !== active) setNightVisible(active);
   return (
     <div className="nightfall" aria-hidden="true" data-active={active} data-fading={active !== nightVisible}
       onTransitionEnd={event => {

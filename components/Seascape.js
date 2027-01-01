@@ -148,7 +148,7 @@ function Gulls() {
   );
 }
 
-export default function Seascape({ scene, dusk = false, onSceneChange, signal = 0, opening, onArmyReady }) {
+export default function Seascape({ scene, shoreRef, dusk = false, onSceneChange, signal = 0, opening, onArmyReady }) {
   const [route, setRoute] = useState(null);
   function sail(goal, motion) {
     if (!scene.fleet || goal.moonlit !== scene.moonlit) {
@@ -219,7 +219,7 @@ export default function Seascape({ scene, dusk = false, onSceneChange, signal = 
       {!dusk && (
         <>
           {scene.fleet && route && <Fleet route={route} paused={scene.paused} onSail={sail} />}
-          <Phalanx paused={scene.paused} night={night} travel={travel} shore={scene.shore} braced={scene.braced}
+          <Phalanx paused={scene.paused} night={night} travel={travel} shore={shoreRef} braced={scene.braced}
             opening={opening} onReady={onArmyReady} />
           <button type="button" className="rider" aria-label={scene.braced ? "Rider, raise spears" : "Rider, lower spears"} aria-pressed={scene.braced}
             title={scene.braced ? "Alexander the Great · Raise spears" : "Alexander the Great · Lower spears"}

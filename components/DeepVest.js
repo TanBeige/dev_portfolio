@@ -34,7 +34,7 @@ export function deepVestCue(history) {
   };
 }
 
-export default function DeepVest({ scene, history, onSend }) {
+export default function DeepVest({ scene, shoreRef, history, onSend }) {
   const selected = history.at(-1);
   const next = nextView(history);
   const lamp = useRef(null);
@@ -170,7 +170,7 @@ export default function DeepVest({ scene, history, onSend }) {
       </div>
       <div className="beacon-frame">
         <div className="beacon">
-          <div className="headland" aria-hidden="true"><canvas ref={scene.shore} /></div>
+          <div className="headland" aria-hidden="true"><canvas ref={shoreRef} /></div>
           <BeaconDial target={target} />
           <div className="fire" aria-hidden="true" />
           <div className="beam" ref={beam} aria-hidden="true" />

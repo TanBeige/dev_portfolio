@@ -62,8 +62,12 @@ export default function App() {
     return () => query.removeEventListener("change", update);
   }, []);
 
-  const scene = { ...settings, paused: settings.paused || reducedMotion, shore };
+  const scene = { ...settings, paused: settings.paused || reducedMotion };
   const updateScene = patch => setSettings(current => ({ ...current, ...patch }));
+
+  function openContact(type) {
+    setContact({ type, draft: drafts.current[type] });
+  }
 
   return (
     <ShortlistProvider>
@@ -116,22 +120,22 @@ export default function App() {
             highlight: downloaded ? ".contact-actions button" : ".contact-actions > :is(a,button)",
           },
         }}
-        onContact={() => setContact("note")}
+        onContact={() => openContact("note")}
         paused={scene.paused}
         toggleMotion={() => updateScene({ paused: !settings.paused })}
       />
 
       <main data-paused={scene.paused} style={{ "--opening-duration": `${OPENING_MS}ms` }}>
-        <Hero scene={scene} onSceneChange={updateScene} />
-        <DeepVest scene={scene} history={deepVestPrompts} onSend={index => setDeepVestPrompts(previous => [...previous.filter(id => id !== index), index])} />
+        <Hero scene={scene} shoreRef={shore} onSceneChange={updateScene} />
+        <DeepVest scene={scene} shoreRef={shore} history={deepVestPrompts} onSend={index => setDeepVestPrompts(previous => [...previous.filter(id => id !== index), index])} />
         <NotesBot view={notesView} onView={setNotesView} scene={scene} />
         <Approach story={story} onChange={setStory} paused={scene.paused} />
         <WorkExperience active={work} setActive={setWork} paused={scene.paused} />
         <PersonalProjects active={project} setActive={setProject} goal={goal} setGoal={setGoal} comparison={comparison} onCompare={setComparison} paused={scene.paused} />
-        <Profile onBackground={setBackground} scene={scene} onDownload={() => setDownloaded(true)} onContact={() => setContact("intro")} />
+        <Profile onBackground={setBackground} scene={scene} onDownload={() => setDownloaded(true)} onContact={() => openContact("intro")} />
       </main>
-      <Contact scene={scene} onDownload={() => setDownloaded(true)} onContact={() => setContact("note")} />
-      {contact && <ContactForm draft={drafts.current[contact]} onDraft={text => { drafts.current[contact] = text; }} intro={contact === "intro"} onClose={() => setContact(null)} />}
+      <Contact scene={scene} onDownload={() => setDownloaded(true)} onContact={() => openContact("note")} />
+      {contact && <ContactForm draft={contact.draft} onDraft={text => { drafts.current[contact.type] = text; }} intro={contact.type === "intro"} onClose={() => setContact(null)} />}
     </ShortlistProvider>
   );
 }

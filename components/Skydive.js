@@ -25,7 +25,12 @@ export function NextScene({ cue }) {
 
 // Completing a scene changes the spoken suggestion only. Skydive and
 // visitors activate the same named anchor when they are ready to leave.
-export default function Skydive({ cue, instruction, href, alternatives = [], completed, target, highlight, status, review }) {
+export default function Skydive(props) {
+  const { cue, instruction, completed, review } = props;
+  return <Suggestion key={JSON.stringify([cue, instruction, completed, review])} {...props} />;
+}
+
+function Suggestion({ cue, instruction, href, alternatives = [], completed, target, highlight, status, review }) {
   const index = scenes.findIndex(scene => scene.id === cue);
   const scene = scenes[index];
   const next = review ? { name: "Review", id: "contact", task: "Review my saved work." } : completed && scenes[index + 1];
@@ -36,13 +41,6 @@ export default function Skydive({ cue, instruction, href, alternatives = [], com
   const selector = alternate ? alternate.target : target || scene?.target;
   const markers = alternate ? alternate.highlight || selector : highlight || selector;
   const link = Boolean(next && !alternate);
-
-  // Suggestions only change when the visitor asks or finishes an action.
-  useEffect(() => {
-    setChoice(0);
-    setMarked(null);
-    setPreview(null);
-  }, [cue, instruction, completed, review]);
 
   const words = alternate?.instruction || instruction;
   const destination = alternate ? alternate.href : href;

@@ -1,35 +1,15 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 import { Document, Page, pdfjs } from "react-pdf";
 import { resumePdf } from "../lib/resume";
 
+pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).href;
+
 const loading = <p className="reader-message" role="status">Loading resume…</p>;
 
 export default function ResumeDocument({ width, onSize, onError }) {
-  const [options, setOptions] = useState(null);
   const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    // Each viewer owns its worker, including cleanup on client-side navigation.
-    let port;
-    try {
-      port = new Worker(
-        new URL("../node_modules/pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url),
-        { type: "module" }
-      );
-    } catch (error) {
-      onError();
-      return;
-    }
-    port.onerror = onError;
-    const worker = new pdfjs.PDFWorker({ port });
-    setOptions({ worker });
-    return () => {
-      worker.destroy();
-      port.terminate();
-    };
-  }, [onError]);
 
   async function load(pdf) {
     try {
@@ -43,8 +23,6 @@ export default function ResumeDocument({ width, onSize, onError }) {
     }
   }
 
-  if (!options) return loading;
-
   // Limit the canvas area at high zoom levels on high-density mobile screens.
   const density = Math.min(2, 2800 / Math.max(1, width));
 
@@ -52,7 +30,6 @@ export default function ResumeDocument({ width, onSize, onError }) {
     <Document
       suspense={false}
       file={resumePdf}
-      options={options}
       className="resume-document"
       onLoadSuccess={load}
       onLoadError={onError}

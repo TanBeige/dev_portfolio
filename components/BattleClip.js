@@ -3,17 +3,14 @@ import { FiDownload } from "react-icons/fi";
 import { clipFormat, recordClip } from "../lib/battleClip";
 
 export default function BattleClip({ game, match }) {
-  const [format, setFormat] = useState(null);
+  const [format] = useState(clipFormat);
   const [status, setStatus] = useState("idle");
   const [url, setUrl] = useState("");
   const controller = useRef(null);
   const extension = format?.startsWith("video/mp4") ? "mp4" : "webm";
   const filename = "Hold-the-Line-" + match.blue + "-" + match.red + "." + extension;
 
-  useEffect(() => {
-    setFormat(clipFormat() || null);
-    return () => controller.current?.abort();
-  }, []);
+  useEffect(() => () => controller.current?.abort(), []);
 
   useEffect(() => {
     if (!url) return;

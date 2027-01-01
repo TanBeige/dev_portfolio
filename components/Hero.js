@@ -45,7 +45,7 @@ function coastCue({ light, paused, wind, braced, fleet, moonlit }) {
   };
 }
 
-export default function Hero({ scene, onSceneChange }) {
+export default function Hero({ scene, shoreRef, onSceneChange }) {
   const hero = useRef(null);
   const [armyReady, setArmyReady] = useState(null);
   const [opening, setOpening] = useState("waiting");
@@ -57,6 +57,8 @@ export default function Hero({ scene, onSceneChange }) {
     if (scene.paused || armyReady === false ||
         !window.matchMedia("(prefers-reduced-motion: no-preference) and (scripting: enabled)").matches ||
         (window.location.hash && window.location.hash !== "#top") || window.scrollY > 0) {
+      // Browser motion preferences and restored scroll position are only available after hydration.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setOpening(null);
       return;
     }
@@ -95,7 +97,7 @@ export default function Hero({ scene, onSceneChange }) {
         </p>
         <Skydive cue="top" {...coastCue(scene)} />
       </div>
-      <Seascape scene={scene} onSceneChange={onSceneChange} opening={opening} onArmyReady={setArmyReady} />
+      <Seascape scene={scene} shoreRef={shoreRef} onSceneChange={onSceneChange} opening={opening} onArmyReady={setArmyReady} />
     </section>
   );
 }

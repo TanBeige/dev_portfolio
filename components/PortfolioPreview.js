@@ -109,7 +109,6 @@ function Allocation() {
     };
   }
 
-  let offset = 0;
   return (
     <div className="allocation" data-previewing={preview !== null}>
       {preview !== null && (
@@ -120,8 +119,7 @@ function Allocation() {
       )}
       <svg className="allocation-ring" viewBox="0 0 120 120" aria-hidden="true">
         {allocation.map(({ name, share, color }, index) => {
-          const start = offset;
-          offset += share;
+          const start = allocation.slice(0, index).reduce((sum, item) => sum + item.share, 0);
           return (
             <circle key={name} cx="60" cy="60" r="45" fill="none" stroke={color}
               pathLength="100" strokeDasharray={`${share - 0.65} 100`} strokeDashoffset={-start}

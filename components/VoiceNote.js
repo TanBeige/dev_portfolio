@@ -27,13 +27,11 @@ function NoteResult({ view, onView, note, time, playing, seek, paused }) {
   const [copy, setCopy] = useState("Copy summary");
   const summary = view === "summary";
   const { details, score } = useMemo(() => summarizeNote(note.text), [note.text]);
-  const words = note.text.split(" ");
+  const words = useMemo(() => Array.from(note.text.matchAll(/\S+/g)), [note.text]);
   const active = note.words?.findLastIndex(start => start <= time);
 
-  useEffect(() => {
-    if (playing || summary) setSelection(null);
-    if (!summary) setCopy("Copy summary");
-  }, [playing, summary]);
+  if (selection !== null && (playing || summary)) setSelection(null);
+  if (!summary && copy !== "Copy summary") setCopy("Copy summary");
 
   async function copySummary() {
     const lines = details.filter(item => item.text).map(item => item.label + " — " + item.text);
@@ -71,7 +69,6 @@ function NoteResult({ view, onView, note, time, playing, seek, paused }) {
     if (start < 0) return null;
     return [start, start + source.length];
   });
-  let offset = 0;
 
   return (
     <>
@@ -87,10 +84,9 @@ function NoteResult({ view, onView, note, time, playing, seek, paused }) {
       </div>
       <div className="note-panels" ref={panels}>
         <div className="note-transcript" aria-hidden={summary}>
-          {words.map((word, i) => {
+          {words.map(({ 0: word, index: offset }, i) => {
             const key = ranges.findIndex(range => range && range[0] <= offset && offset < range[1]);
             const highlight = playing ? active === i : key === selection;
-            offset += word.length + 1;
             return (
               <span key={i} style={{ "--word": Math.min(i, 35) }} data-phrase={key < 0 ? undefined : key}
                 className={highlight ? "speaking" : playing && i > active ? "upcoming" : ""}>

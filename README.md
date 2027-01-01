@@ -1,54 +1,37 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Tan Arin’s portfolio
 
-## Getting Started
+The site uses the Next.js 16 Pages Router, React 19, Turbopack, and Tailwind CSS 4. Use Node.js 26 with its bundled npm. The project pins the development release in `.nvmrc` and selects the same major for Vercel in `package.json`.
 
-First, run the development server:
+## Local development
 
-```bash
+```sh
+nvm install
+npm ci
 npm run dev
-# or
-yarn dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open the [illustrated portfolio](http://localhost:3000), [Hold the Line](http://localhost:3000/play), or the [résumé reader](http://localhost:3000/resume). In a new shell, run `nvm use` from this directory.
 
-You can start editing the page by modifying `pages/index.js`. The page auto-updates as you edit the file.
+## Checks and production builds
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm start
+```
+
+Run lint separately from the production build. The test suite uses Node’s built-in test runner.
+
+## Editing the site
+
+`pages/index.js` arranges the homepage sections from `components/`. The [shadcn aliases](https://ui.shadcn.com/docs/components-json#aliasesui) in `components.json` point to `components/ui/` and `lib/utils.ts`. Tailwind scans the pages and components listed in `styles/globals.css`, which is imported by `pages/_app.js`.
+
+The résumé viewer loads its worker locally. Keep `pdfjs-dist` at the version required by `react-pdf` so that the viewer and worker agree.
 
 ## NotesBot audio
 
-At [NotesBot](http://localhost:3000/#notesbot), choose **Play sample**, enable **Simulate fan**, then switch between **Original** and **Enhanced**. The [audio guide](audio/README.md) covers the recording path, level matching, WAV downloads and rebuilding the Rust processor.
+At [NotesBot](http://localhost:3000/#notesbot), choose **Play sample**, enable **Simulate fan**, then switch between **Original** and **Enhanced**. The [audio guide](audio/README.md) covers recording, level matching, WAV downloads and rebuilding the Rust processor.
 
-## TypeScript and UI components
-
-Run `npm ci` to install this project's dependencies, then `npm run dev`. The Pages Router accepts the existing JavaScript pages alongside TypeScript components. Run `npx tsc --noEmit` to check the TypeScript files.
-
-Site sections live in `components/`. The [shadcn UI alias](https://ui.shadcn.com/docs/components-json#aliasesui) points to `components/ui/`, so CLI additions and imports like `@/components/ui/halftone-nebula` share a predictable location. Tailwind scans both folders. Its entry point is `styles/globals.css`, and `styles/cover.css` positions the sky above the coast.
-
-To reproduce the setup in a fresh Next.js Pages Router project with React 18, follow the [Tailwind 3 guide](https://v3.tailwindcss.com/docs/guides/nextjs) and [shadcn installation guide](https://ui.shadcn.com/docs/installation/next). This checkout is already initialized.
-
-```bash
-npm install -D typescript@5 @types/react@18 @types/react-dom@18 @types/node@20
-npm install -D tailwindcss@3 postcss autoprefixer
-npx tailwindcss init -p
-```
-
-Set `@/*` to `./*` in the TypeScript paths, include `pages` and `components` in Tailwind's content paths, and load the Tailwind base, components and utilities directives in `styles/globals.css` through `pages/_app.js`. Run `npx shadcn@latest init` in the new project and use the paths in `components.json`.
-
-[API routes](https://nextjs.org/docs/api-routes/introduction) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.js`.
-
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/api-routes/introduction) instead of React pages.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+The first microphone recording downloads the Moonshine model. Transcription runs in a browser worker using the local ONNX WebAssembly runtime. Keep `onnxruntime-web` aligned with `@huggingface/transformers` when updating it. The browser worker does not need native CUDA libraries, so npm skips the Node runtime’s optional download.

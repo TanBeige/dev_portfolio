@@ -8,8 +8,7 @@ const nextConfig = {
     if (isServer) {
       config.plugins.push(new webpack.IgnorePlugin({ resourceRegExp: /^\.\/(?:transcribe|audio)\.worker\.js$/ }));
     } else {
-      config.resolve.alias["onnxruntime-web$"] = "onnxruntime-web/wasm";
-      config.resolve.alias["ort-assets"] = require("path").dirname(require.resolve("onnxruntime-web"));
+      config.resolve.alias["onnxruntime-web/webgpu$"] = "onnxruntime-web/wasm";
       // Keep the ONNX runtime modules outside the classic script minifier.
       config.plugins.push(compiler => {
         compiler.hooks.compilation.tap("OnnxAssets", compilation => {

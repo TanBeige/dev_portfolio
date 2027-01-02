@@ -740,14 +740,14 @@ main {
       animation-range: entry 0% cover 70%;
     }
     main[data-paused=false] .project-sky {
-      animation: first-light linear both;
+      animation: project-sky-in linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 100%;
     }
   }
 }
 @keyframes spill { from { opacity: .25; transform: scale(.48); } }
-@keyframes first-light { from { opacity: .1; } to { opacity: 1; } }
+@keyframes project-sky-in { from { opacity: .1; } to { opacity: 1; } }
 .gallery .wrap {
   display: grid;
   grid-template-columns: 22% 29% minmax(0, 1fr);
